@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+
+class Booking extends Model
+{
+    public const PENDING_PAYMENT = 'pending_payment';
+
+    public const CONFIRMED = 'confirmed';
+
+    public const PICKED_UP = 'picked_up';
+
+    public const RETURNED = 'returned';
+
+    public const CANCELLED = 'cancelled';
+
+    public const EXPIRED = 'expired';
+
+    /** Status yang masih menahan stok. */
+    public const HOLDING_STATUSES = [self::PENDING_PAYMENT, self::CONFIRMED, self::PICKED_UP];
+
+    /** Booking belum dibayar otomatis kedaluwarsa setelah sekian menit. */
+    public const PAYMENT_WINDOW_MINUTES = 60;
+
+    public const STATUS_LABELS = [
+        self::PENDING_PAYMENT => 'Menunggu pembayaran',
+        self::CONFIRMED => 'Terkonfirmasi',
+        self::PICKED_UP => 'Sedang disewa',
+        self::RETURNED => 'Selesai',
+        self::CANCELLED => 'Dibatalkan',
+        self::EXPIRED => 'Kedaluwarsa',
+    ];
+
+    protected $fillable = [
+        'code', 'access_token', 'user_id', 'contact_name', 'contact_email', 'contact_phone',
+        'start_date', 'end_date', 'days', 'status', 'payment_status', 'payment_method',
+        'payment_ref', 'paid_at', 'subtotal', 'deposit', 'total', 'notes', 'picked_up_at',
+        'returned_at', 'damage_total', 'deposit_refund', 'replacement_due', 'replacement_status',
+    ];
+
+    protected $hidden = ['access_token'];
+
+    protected function casts(): array
+    {
+        return [
+            'start_date' => 'date',
+            'end_date' => 'date',
+            'paid_at' => 'datetime',
+            'picked_up_at' => 'datetime',
+            'returned_at' => 'datetime',
+            'days' => 'integer',
+            'subtotal' => 'integer',
+            'deposit' => 'integer',
+            'total' => 'integer',
+            'damage_total' => 'integer',
+            'deposit_refund' => 'integer',
+            'replacement_due' => 'integer',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(BookingLine::class);
+    }
+
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(CancellationRequest::class)->latest();
+    }
+
+    public function latestCancellation(): HasOne
+    {
+        return $this->hasOne(CancellationRequest::class)->latestOfMany();
+    }
+
+    public function damageReports(): HasMany
+    {
+        return $this->hasMany(DamageReport::class);
+    }
+
+    /** Booking milik user: ditautkan langsung atau memakai email yang sama. */
+    public function scopeOwnedBy(Builder $query, User $user): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where('user_id', $user->id)
+            ->orWhere('contact_email', $user->email));
+    }
+
+    public function scopeHoldingStock(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::HOLDING_STATUSES);
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status] ?? $this->status;
+    }
+
+    public function isOwnedBy(?User $user): bool
+    {
+        return $user !== null
+            && ($this->user_id === $user->id || strcasecmp($this->contact_email, $user->email) === 0);
+    }
+
+    public function hasPendingCancellation(): bool
+    {
+        return $this->cancellations()->where('status', CancellationRequest::PENDING)->exists();
+    }
+
+    /** Pembatalan boleh diajukan sebelum alat diambil dan sebelum tanggal mulai lewat. */
+    public function canRequestCancellation(): bool
+    {
+        return in_array($this->status, [self::PENDING_PAYMENT, self::CONFIRMED], true)
+            && $this->start_date->gte(today())
+            && ! $this->hasPendingCancellation();
+    }
+
+    public function paymentDeadline(): Carbon
+    {
+        return $this->created_at->copy()->addMinutes(self::PAYMENT_WINDOW_MINUTES);
+    }
+}
