@@ -1,0 +1,109 @@
+@php
+    use App\Models\Booking;
+    $ready = in_array($booking->status, [Booking::CONFIRMED, Booking::PICKED_UP], true);
+    $checks = [
+        'Jumlah setiap alat sesuai daftar di samping',
+        'Tenda: frame, pasak, tali, dan flysheet lengkap; tidak sobek',
+        'Sleeping bag dan matras bersih, ritsleting berfungsi',
+        'Kompor menyala normal, nesting tidak penyok',
+        'Headlamp/lampu menyala, baterai terisi',
+        'Foto kondisi alat bersama staff sebelum berangkat',
+    ];
+@endphp
+<x-layout.public title="Booking {{ $booking->code }}">
+    <div class="mx-auto max-w-5xl px-4 pt-12 sm:px-6">
+        <x-flash />
+
+        @if ($ready)
+            <h1 class="text-5xl sm:text-6xl">Kartu pengambilan alat</h1>
+            <p class="mt-3 max-w-2xl text-lg text-pine/80">Tunjukkan kartu ini di basecamp BeWild. Staff akan memindai QR, lalu memeriksa alat bersamamu sesuai checklist serah terima.</p>
+
+            {{-- Kartu berbentuk label alat (gear tag): elemen khas BeWild --}}
+            <article class="relative mt-10 grid overflow-hidden rounded-[18px] bg-pine text-mist shadow-[0_30px_60px_-30px_rgba(21,48,42,.7)] md:grid-cols-[1.15fr_1fr]" aria-label="Kartu pengambilan {{ $booking->code }}">
+                <div class="relative p-7 sm:p-9">
+                    <span class="absolute left-7 top-7 h-5 w-5 rounded-full border-4 border-mist/30 bg-mist sm:left-9 sm:top-9" aria-hidden="true"></span>
+                    <div class="flex items-start justify-between gap-4 pl-10">
+                        <x-logo light />
+                        <x-status :booking="$booking" class="!border-mist/30 !bg-mist !text-pine" />
+                    </div>
+
+                    <p class="mt-10 text-mist/70">Kode booking</p>
+                    <p class="tabular font-display text-6xl font-extrabold tracking-wide sm:text-7xl" style="font-stretch: 70%">{{ $booking->code }}</p>
+
+                    <dl class="mt-8 grid grid-cols-2 gap-x-6 gap-y-4">
+                        <div><dt class="text-sm text-mist/70">Ambil</dt><dd class="text-lg font-bold">{{ tanggal($booking->start_date, 'D, j M Y') }}</dd></div>
+                        <div><dt class="text-sm text-mist/70">Kembali</dt><dd class="text-lg font-bold">{{ tanggal($booking->end_date, 'D, j M Y') }}</dd></div>
+                        <div><dt class="text-sm text-mist/70">Atas nama</dt><dd class="text-lg font-bold">{{ $booking->contact_name }}</dd></div>
+                        <div><dt class="text-sm text-mist/70">Deposit ditahan</dt><dd class="tabular text-lg font-bold">{{ rupiah($booking->deposit) }}</dd></div>
+                    </dl>
+
+                    <div class="mt-8 flex items-center gap-5">
+                        <div class="rounded-lg bg-paper p-2 [&_svg]:h-36 [&_svg]:w-36" role="img" aria-label="QR kode booking {{ $booking->code }}">{!! $qr !!}</div>
+                        <p class="text-sm text-mist/75">QR dummy berisi kode booking.<br>Basecamp: Jl. Kaliurang Km 12,5.<br>Datang sesuai tanggal ambil, pukul 06.00–21.00.</p>
+                    </div>
+                </div>
+
+                {{-- Sobekan: daftar alat untuk serah terima --}}
+                <div class="relative border-t-2 border-dashed border-mist/30 bg-pine-soft p-7 sm:p-9 md:border-l-2 md:border-t-0">
+                    <h2 class="text-2xl text-mist">Alat yang diserahkan</h2>
+                    <ul class="mt-4 space-y-2">
+                        @foreach ($handover as $row)
+                            <li class="flex items-baseline gap-3 border-b border-mist/15 pb-2"><span class="tabular w-8 font-bold">{{ $row['qty'] }}×</span><span>{{ $row['name'] }}</span></li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-4 text-sm text-mist/70">Sesuai pesanan: {{ $booking->lines->map(fn ($l) => $l->qty.'× '.$l->name)->join(', ') }}</p>
+                </div>
+            </article>
+
+            <section class="mt-12 grid gap-10 md:grid-cols-2" aria-labelledby="checklist">
+                <div>
+                    <h2 id="checklist" class="text-4xl">Checklist serah terima</h2>
+                    <p class="mt-2 text-pine/80">Centang bersama staff saat mengambil alat. Centang ini hanya tersimpan di perangkatmu.</p>
+                    <ul class="mt-5 space-y-3" x-data>
+                        @foreach ($checks as $i => $check)
+                            <li><label class="flex items-start gap-3"><input type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-moss"> <span>{{ $check }}</span></label></li>
+                        @endforeach
+                    </ul>
+                </div>
+                <div class="panel p-6">
+                    <h2 class="text-3xl">Saat mengembalikan</h2>
+                    <ul class="mt-3 list-disc space-y-2 pl-5 text-pine/85">
+                        <li>Kembalikan paling lambat {{ tanggal($booking->end_date, 'j F Y') }} pukul 21.00.</li>
+                        <li>Alat dicek bersama. Deposit {{ rupiah($booking->deposit) }} kembali utuh bila semua baik.</li>
+                        <li>Kerusakan atau kehilangan dipotong dari deposit. Bila biayanya lebih besar, sisanya wajib dibayar sebagai penggantian.</li>
+                        <li>Perlu batal? Ajukan dari <a class="link" href="{{ route('account.index') }}">halaman akun</a> sebelum tanggal ambil.</li>
+                    </ul>
+                </div>
+            </section>
+        @else
+            <p class="text-muted">Kode booking</p>
+            <h1 class="tabular text-6xl sm:text-7xl">{{ $booking->code }}</h1>
+            <div class="mt-3"><x-status :booking="$booking" /></div>
+
+            <div class="panel mt-8 max-w-2xl p-6">
+                @switch($booking->status)
+                    @case(Booking::PENDING_PAYMENT)
+                        <h2 class="text-3xl">Menunggu pembayaran</h2>
+                        <p class="mt-2">Kartu pengambilan muncul setelah pembayaran terkonfirmasi. Bayar sebelum {{ tanggal($booking->paymentDeadline(), 'j M Y, H.i') }} WIB.</p>
+                        <a href="{{ route('payment.show', ['booking' => $booking->code, 'token' => $booking->access_token]) }}" class="btn btn-primary mt-5">Lanjutkan pembayaran</a>
+                        @break
+                    @case(Booking::RETURNED)
+                        <h2 class="text-3xl">Sewa selesai</h2>
+                        <p class="mt-2">Alat dikembalikan pada {{ tanggal($booking->returned_at, 'j F Y, H.i') }}. Deposit kembali {{ rupiah($booking->deposit_refund) }}.</p>
+                        @if ($booking->replacement_status === 'unpaid')
+                            <p class="mt-2 font-bold text-blaze-ink">Ada tagihan penggantian alat {{ rupiah($booking->replacement_due) }} yang wajib dibayar. Masuk ke akun untuk melunasinya.</p>
+                        @endif
+                        @break
+                    @case(Booking::CANCELLED)
+                        <h2 class="text-3xl">Booking dibatalkan</h2>
+                        <p class="mt-2">Stok sudah dilepas. @if ($booking->latestCancellation?->status === 'approved') Refund {{ rupiah($booking->latestCancellation->refund_amount) }}: {{ $booking->latestCancellation->staff_note }} @endif</p>
+                        @break
+                    @default
+                        <h2 class="text-3xl">Reservasi kedaluwarsa</h2>
+                        <p class="mt-2">Pembayaran tidak diterima dalam 60 menit sehingga stok dilepas.</p>
+                        <a href="{{ route('reservation.create') }}" class="btn btn-primary mt-5">Buat reservasi baru</a>
+                @endswitch
+            </div>
+        @endif
+    </div>
+</x-layout.public>

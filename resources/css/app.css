@@ -1,0 +1,211 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * BeWild Outdoor — token desain
+ * Kabut (mist) sebagai dasar, pinus sebagai tinta, oranye flysheet tenda sebagai aksen tindakan.
+ * Satu keluarga huruf, Archivo variabel: judul dipersempit (rasa papan petunjuk jalur),
+ * teks isi memakai lebar normal agar mudah dibaca.
+ */
+@theme {
+    --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Archivo Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+    --color-mist: #e8eee8;
+    --color-mist-deep: #d9e2da;
+    --color-paper: #fafcf9;
+    --color-pine: #15302a;
+    --color-pine-soft: #24463d;
+    --color-moss: #4a6b37;
+    --color-blaze: #f26b2d;
+    --color-blaze-ink: #b23f14;
+    --color-dusk: #2c5072;
+    --color-line: #c5d1c6;
+    --color-muted: #556860;
+    --color-amber: #8a6a10;
+    --color-amber-soft: #f6ecc9;
+    --color-moss-soft: #dfe9d6;
+    --color-blaze-soft: #fde3d6;
+    --color-dusk-soft: #dce6f0;
+
+    --radius-tag: 10px;
+}
+
+@layer base {
+    html {
+        color-scheme: light;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-mist text-pine font-sans antialiased;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+    }
+
+    h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        font-stretch: 72%;
+        font-weight: 800;
+        line-height: 1.02;
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+    }
+
+    a {
+        text-underline-offset: 0.18em;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-blaze);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+    ::selection {
+        background: var(--color-blaze);
+        color: var(--color-pine);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    .tabular {
+        font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    /* Tombol: satu bentuk, tiga bobot. */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 font-bold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+        min-height: 44px;
+    }
+    .btn-primary {
+        @apply bg-blaze text-pine hover:bg-[#ff7d40];
+    }
+    .btn-dark {
+        @apply bg-pine text-mist hover:bg-pine-soft;
+    }
+    .btn-ghost {
+        @apply border border-pine/25 bg-transparent text-pine hover:border-pine hover:bg-paper;
+    }
+    .btn-danger {
+        @apply border border-blaze-ink/40 bg-transparent text-blaze-ink hover:bg-blaze-soft;
+    }
+    .btn-sm {
+        @apply px-3 py-1.5 text-sm;
+        min-height: 36px;
+    }
+
+    .field-label {
+        @apply mb-1.5 block text-[0.95rem] font-bold;
+    }
+    .field-hint {
+        @apply mt-1 text-sm text-muted;
+    }
+    .field-error {
+        @apply mt-1 text-sm font-bold text-blaze-ink;
+    }
+    .input {
+        @apply block w-full rounded-md border border-line bg-paper px-3 py-2.5 text-pine placeholder:text-muted/70 focus:border-pine focus:outline-none;
+        min-height: 44px;
+    }
+    .input:focus-visible {
+        outline: 3px solid var(--color-blaze);
+        outline-offset: 0;
+    }
+    .input[aria-invalid='true'] {
+        @apply border-blaze-ink;
+    }
+
+    .panel {
+        @apply relative rounded-lg border border-line bg-paper;
+    }
+
+    .link {
+        @apply font-bold text-dusk underline decoration-dusk/40 hover:decoration-dusk;
+    }
+
+    /* Tabel data dashboard */
+    .table {
+        @apply w-full border-collapse text-left text-[0.95rem];
+    }
+    .table th {
+        @apply border-b border-line px-3 py-2.5 text-sm font-bold text-muted;
+    }
+    .table td {
+        @apply border-b border-line/70 px-3 py-3 align-top;
+    }
+    .table tbody tr:hover {
+        @apply bg-mist/50;
+    }
+
+    /* Daftar harga ala papan basecamp: nama ....... harga */
+    .price-row {
+        @apply flex items-baseline gap-2;
+    }
+    .price-row .leader {
+        @apply flex-1 border-b-2 border-dotted border-pine/25;
+        transform: translateY(-0.3em);
+    }
+
+    /* Isi artikel (Markdown) */
+    .prose-trail {
+        @apply text-[1.125rem] leading-[1.75];
+    }
+    .prose-trail > * + * {
+        @apply mt-5;
+    }
+    .prose-trail h2 {
+        @apply mt-10 text-3xl;
+    }
+    .prose-trail ul, .prose-trail ol {
+        @apply space-y-2 pl-6;
+    }
+    .prose-trail ul {
+        @apply list-disc;
+    }
+    .prose-trail ol {
+        @apply list-decimal;
+    }
+    .prose-trail li:has(> input[type='checkbox']) {
+        @apply -ml-6 list-none;
+    }
+    .prose-trail input[type='checkbox'] {
+        @apply mr-2 h-4 w-4 align-[-2px] accent-moss;
+    }
+    .prose-trail strong {
+        @apply font-bold;
+    }
+    .prose-trail a {
+        @apply font-bold text-dusk underline decoration-dusk/40 hover:decoration-dusk;
+    }
+
+    /* Kontur peta topografi */
+    .contours .c-minor {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1;
+        opacity: 0.38;
+    }
+    .contours .c-major {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        opacity: 0.6;
+    }
+}

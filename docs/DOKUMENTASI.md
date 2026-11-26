@@ -1,0 +1,561 @@
+# Dokumentasi BeWild Outdoor
+
+**Aplikasi Manajemen Reservasi Persewaan Alat Camping**
+Web aplikasi full-stack (pelanggan, staff, admin) berbasis Laravel 13.
+
+| | |
+|---|---|
+| Nama produk | BeWild Outdoor |
+| Jenis layanan | Persewaan alat camping (tenda, alat tidur, alat masak, carrier, penerangan, glamping) |
+| Anggota | 1 orang (lihat [bagian 3](#3-pembagian-kerja-jobdesk)) |
+| Repositori | `ezbags/sewaalatcamping` |
+| URL live | *diisi setelah deploy, lihat [bagian 11](#11-deployment)* |
+
+---
+
+## Daftar isi
+
+1. [Ringkasan produk](#1-ringkasan-produk)
+2. [Akun demo](#2-akun-demo)
+3. [Pembagian kerja (jobdesk)](#3-pembagian-kerja-jobdesk)
+4. [Kesesuaian fitur dengan kebutuhan](#4-kesesuaian-fitur-dengan-kebutuhan)
+5. [Proses bisnis dan diagram alur](#5-proses-bisnis-dan-diagram-alur)
+6. [Aturan bisnis](#6-aturan-bisnis)
+7. [Desain database (ERD)](#7-desain-database-erd)
+8. [Arsitektur dan teknologi](#8-arsitektur-dan-teknologi)
+9. [Keamanan](#9-keamanan)
+10. [UI/UX dan aksesibilitas](#10-uiux-dan-aksesibilitas)
+11. [Deployment](#11-deployment)
+12. [Instalasi lokal](#12-instalasi-lokal)
+13. [Pengujian](#13-pengujian)
+14. [Struktur repositori](#14-struktur-repositori)
+15. [Batasan dan pengembangan lanjutan](#15-batasan-dan-pengembangan-lanjutan)
+
+---
+
+## 1. Ringkasan produk
+
+BeWild Outdoor adalah persewaan alat camping fiktif dengan basecamp di Jl. Kaliurang, Yogyakarta. Aplikasi ini menangani seluruh siklus sewa:
+
+1. Pengunjung melihat katalog, paket, cara sewa, artikel, dan kontak.
+2. Pengunjung memesan alat/paket untuk rentang tanggal tertentu. **Stok divalidasi per hari** pada rentang tersebut.
+3. Pembayaran lewat **gateway sandbox** (simulasi sukses/gagal), wajib dalam 60 menit.
+4. Pelanggan membuka **Cek booking** (kode + email/HP) untuk mendapatkan **kartu pengambilan** berisi QR dummy dan checklist serah terima.
+5. Staff menyerahkan alat, lalu saat pengembalian **memeriksa kondisi**. Kerusakan/kehilangan dipotong dari deposit; kelebihannya menjadi **tagihan penggantian wajib** bagi pelanggan.
+6. Pelanggan bisa **mengajukan pembatalan** dengan alasan; staff menyetujui (booking dibatalkan, stok dilepas, refund dicatat) atau menolak.
+7. Staff/admin memantau ringkasan harian, transaksi, laporan grafik, dan mengelola katalog serta artikel. Admin juga mengelola akun dan melihat catatan tindakan staff.
+
+## 2. Akun demo
+
+| Peran | Email | Password | Halaman awal |
+|---|---|---|---|
+| Admin | `admin@demo.test` | `Admin#2026` | `/dashboard` (semua menu + Pengguna + Catatan tindakan) |
+| Staff | `staff@demo.test` | `Staff#2026` | `/dashboard` (operasional, katalog, artikel) |
+| User | `user@demo.test` | `User#2026` | `/akun` |
+
+Data contoh yang ikut dibuat seeder (kode tetap, mudah untuk demo):
+
+| Kode | Pemilik | Kondisi | Untuk mencoba |
+|---|---|---|---|
+| `BW-TENDA2` | user demo | Terkonfirmasi, ambil 7 hari lagi | Cek booking (kode + `user@demo.test`), kartu pengambilan, ajukan pembatalan |
+| `BW-KEMAH4` | user demo | Sedang disewa, kembali besok | Staff: form pengembalian + cek kondisi |
+| `BW-BATAL5` | user demo | Pembatalan **menunggu** | Staff: setujui/tolak pembatalan |
+| `BW-RUSAK7` | user demo | Selesai, ada alat rusak & hilang | User: tagihan penggantian Rp350.000 (bayar sandbox). Selama belum lunas, user demo **tidak bisa membuat reservasi baru** |
+| 2 booking | tamu | Ambil **hari ini** | Staff: "Sewa hari ini", tombol Serahkan alat |
+| ±85 booking | tamu | Riwayat 12 bulan | Grafik laporan |
+
+> Untuk mencoba reservasi baru sebagai user demo, lunasi dulu tagihan `BW-RUSAK7` di halaman akun, atau reservasi sebagai tamu dengan email lain.
+
+## 3. Pembagian kerja (jobdesk)
+
+Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota yang sama. Pembagian di bawah menunjukkan area tanggung jawab dan urutan pengerjaan.
+
+| Anggota | Peran | Tanggung jawab |
+|---|---|---|
+| *[Nama Anda] – [NIM]* | Project manager & analis | Analisis kebutuhan, perancangan proses bisnis, diagram alur, prioritas fitur |
+| | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
+| | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
+| | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |
+| | QA / tester | 31 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
+| | DevOps & dokumentasi | Konfigurasi deploy Railway, CI GitHub Actions, README dan dokumen ini |
+
+Linimasa pengerjaan:
+
+| Tahap | Keluaran |
+|---|---|
+| 1. Analisis | Daftar fitur per peran, aturan stok/refund/deposit, diagram alur |
+| 2. Database | 11 tabel, relasi, seeder akun demo + katalog + artikel + riwayat |
+| 3. Backend | `StockService`, `BookingService`, 14 controller, middleware peran |
+| 4. Frontend | 30+ view Blade, komponen (`x-field`, `x-status`, `x-contours`), dashboard |
+| 5. Pengujian | Tes fitur stok, siklus booking, akses peran, CRUD |
+| 6. Rilis | Build aset, konfigurasi Railway, dokumentasi |
+
+## 4. Kesesuaian fitur dengan kebutuhan
+
+### Pengunjung / user
+
+| Kebutuhan | Implementasi | Lokasi |
+|---|---|---|
+| Ringkasan alat, paket, cara reservasi, kontak | Beranda: daftar harga per kategori, 3 paket, 4 pos cara sewa, kontak | `/`, `/katalog` |
+| Pilih alat/paket, tanggal, jumlah, data kontak; validasi stok per rentang tanggal | Form reservasi dengan sisa stok langsung (AJAX) + validasi ulang di server dengan kunci baris | `/reservasi`, `StockService` |
+| Minimal 3 artikel | 4 artikel: memilih tenda, checklist 2H1M, glamping minimalis, merawat sleeping bag | `/artikel` |
+| Cek booking (kode + email/HP), verifikasi confirmed, kartu pengambilan/QR/checklist | Kartu pengambilan berbentuk label alat, QR SVG, daftar alat, checklist serah terima | `/cek-booking` |
+| Form alasan pembatalan, status pending/approved/rejected di profil | Form di detail booking akun; status tampil di riwayat dan bagian "Status pembatalan" | `/akun`, `/akun/booking/{kode}` |
+| Grafik penyewaan per periode, pembatalan, pemakaian stok | Halaman Laporan (12 bulan/12 minggu) + tabel cadangan | `/dashboard/laporan` |
+| Register/login email + password | Registrasi dengan validasi, login dengan rate limit | `/daftar`, `/masuk` |
+| Riwayat sewa, status pembatalan, edit data pribadi | Halaman akun + edit profil + ganti password | `/akun`, `/akun/profil` |
+
+> Catatan: grafik laporan ditempatkan di dashboard staff/admin karena berisi data seluruh pelanggan.
+
+### Staff
+
+| Kebutuhan | Implementasi | Lokasi |
+|---|---|---|
+| Sewa hari ini, pembatalan menunggu, pendapatan dummy, tabel transaksi | Ringkasan: pengambilan & pengembalian hari ini, pembatalan menunggu, pendapatan bulan ini, 10 transaksi terbaru | `/dashboard` |
+| Terima/tolak pembatalan; jika diterima → cancelled, stok dilepas, catatan refund/deposit | Form keputusan dengan saran refund sesuai kebijakan dan catatan wajib | `/dashboard/pembatalan` |
+| CRUD artikel | Tulis, edit, terbitkan/draf, hapus (Markdown) | `/dashboard/artikel` |
+| CRUD alat, kategori, stok total, tarif harian | CRUD alat (tarif, deposit, biaya ganti, stok total, unit rusak), kategori, paket | `/dashboard/alat`, `/dashboard/kategori`, `/dashboard/paket` |
+| Kondisi alat rusak/hilang, user wajib ganti | Form pengembalian per alat, laporan kerusakan, tagihan penggantian, unit ditarik dari stok | `/dashboard/booking/{kode}`, `/dashboard/kondisi-alat` |
+
+### Admin
+
+| Kebutuhan | Implementasi | Lokasi |
+|---|---|---|
+| Semua fitur staff | Admin melewati middleware `role:staff,admin` | semua `/dashboard/*` |
+| Manajemen akun admin, staff, user | CRUD akun, ubah peran, aktif/nonaktif, reset password; admin tidak bisa menurunkan/menghapus dirinya sendiri | `/dashboard/admin/pengguna` |
+| Catatan tindakan staff | Log setiap aksi staff/admin (serah terima, pengembalian, keputusan pembatalan, CRUD) dengan filter per pelaku | `/dashboard/admin/catatan-tindakan` |
+
+## 5. Proses bisnis dan diagram alur
+
+### 5.1 Use case per peran
+
+```mermaid
+flowchart LR
+    T([Tamu]) --> K[Lihat katalog, paket, artikel, kontak]
+    T --> R[Buat reservasi]
+    T --> P[Bayar sandbox]
+    T --> C[Cek booking & kartu pengambilan]
+    T --> D[Daftar / masuk]
+    U([User]) --> R
+    U --> H[Riwayat sewa & edit profil]
+    U --> B[Ajukan pembatalan]
+    U --> G[Bayar tagihan penggantian]
+    S([Staff]) --> O[Ringkasan harian & transaksi]
+    S --> ST[Serahkan alat]
+    S --> KB[Terima pengembalian & cek kondisi]
+    S --> PB[Setujui / tolak pembatalan]
+    S --> CR[CRUD alat, kategori, paket, artikel]
+    S --> L[Laporan grafik]
+    A([Admin]) --> S2[Semua fitur staff]
+    A --> AK[Kelola akun admin/staff/user]
+    A --> LG[Catatan tindakan staff]
+```
+
+### 5.2 Alur reservasi dan pembayaran
+
+```mermaid
+flowchart TD
+    A[Pilih tanggal ambil & kembali] --> B[Sistem hitung sisa stok per hari]
+    B --> C[Pilih paket / alat + jumlah]
+    C --> D[Isi data kontak + setujui syarat]
+    D --> E{"Server: stok cukup tiap hari?<br/>Tagihan penggantian lunas?"}
+    E -- Tidak --> C
+    E -- Ya --> F[Booking dibuat: Menunggu pembayaran<br/>stok ditahan 60 menit]
+    F --> G{Bayar sandbox dalam 60 menit?}
+    G -- Gagal / tidak bayar --> H[Kedaluwarsa, stok dilepas]
+    G -- Sukses --> I[Terkonfirmasi]
+    I --> J[Cek booking: kode + email/HP]
+    J --> K[Kartu pengambilan + QR + checklist]
+```
+
+### 5.3 Alur pengambilan, pengembalian, dan kondisi alat
+
+```mermaid
+flowchart TD
+    K[Pelanggan datang dengan kartu pengambilan] --> L[Staff cocokkan kode & cek alat bersama]
+    L --> M[Tandai diambil: Sedang disewa]
+    M --> N[Pengembalian: staff cek kondisi per alat]
+    N --> O{Ada rusak / hilang?}
+    O -- Tidak --> P[Selesai, deposit kembali utuh]
+    O -- Ya --> Q[Catat kerusakan, potong deposit<br/>opsional tarik unit dari stok]
+    Q --> R{"Biaya melebihi deposit?"}
+    R -- Tidak --> S[Selesai, sisa deposit kembali]
+    R -- Ya --> T[Selesai + tagihan penggantian wajib<br/>reservasi baru diblokir]
+    T --> U["User bayar sandbox / staff tandai lunas"]
+```
+
+### 5.4 Alur pembatalan
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant W as Web BeWild
+    actor S as Staff
+    U->>W: Buka detail booking (belum diambil, sebelum tanggal ambil)
+    U->>W: Kirim alasan pembatalan
+    W-->>U: Status pembatalan: Menunggu
+    W-->>S: Muncul di "Pembatalan menunggu" + badge menu
+    S->>W: Lihat saran refund sesuai kebijakan
+    alt Disetujui
+        S->>W: Nominal refund + catatan refund/deposit
+        W->>W: Booking = Dibatalkan, stok otomatis dilepas, pembayaran = Direfund
+        W->>W: Catat log "cancellation.approved"
+    else Ditolak
+        S->>W: Catatan alasan penolakan
+        W->>W: Booking tetap Terkonfirmasi, log "cancellation.rejected"
+    end
+    W-->>U: Status & catatan staff tampil di profil
+```
+
+### 5.5 Status booking
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_payment: reservasi dibuat
+    pending_payment --> confirmed: bayar sandbox sukses
+    pending_payment --> expired: lewat 60 menit tanpa bayar
+    pending_payment --> cancelled: pembatalan disetujui
+    confirmed --> cancelled: pembatalan disetujui
+    confirmed --> picked_up: staff serahkan alat
+    picked_up --> returned: staff terima + cek kondisi
+    returned --> [*]
+    cancelled --> [*]
+    expired --> [*]
+```
+
+Status yang **menahan stok**: `pending_payment` (≤60 menit), `confirmed`, `picked_up`. Status lain otomatis melepas stok tanpa perlu mengubah angka stok.
+
+## 6. Aturan bisnis
+
+| Aturan | Nilai |
+|---|---|
+| Hitungan hari | Inklusif: ambil 1 Des, kembali 2 Des = 2 hari. Alat dianggap terpakai di semua hari tersebut. |
+| Lama sewa | 1–14 hari, mulai paling cepat hari ini, maksimal 6 bulan ke depan |
+| Stok tersedia | `stok total − unit rusak/hilang − puncak pemakaian harian` pada rentang tanggal |
+| Paket | Memakai stok setiap alat penyusunnya (qty paket × qty komponen) |
+| Biaya | `tarif harian × jumlah × hari` + deposit (per unit/paket, tidak dikali hari) |
+| Batas bayar | 60 menit sejak reservasi; lewat itu status `expired` |
+| Pengambilan | Hanya booking terkonfirmasi, mulai tanggal ambil, tanpa pembatalan menunggu |
+| Pembatalan | Hanya untuk status menunggu bayar/terkonfirmasi, sebelum tanggal ambil lewat; satu pengajuan menunggu per booking |
+| Saran refund | ≥3 hari sebelum ambil: 100% total; 1–2 hari: 50% sewa + deposit penuh; hari H: deposit saja; belum bayar: Rp0. Staff boleh mengubah nominal (maks. total). |
+| Kerusakan | Biaya default: hilang = biaya ganti penuh, rusak = 50% biaya ganti (bisa diubah staff) |
+| Deposit vs kerusakan | Biaya dipotong dari deposit; sisa deposit dikembalikan; kelebihan biaya = tagihan penggantian |
+| Wajib ganti | Selama tagihan penggantian belum lunas, akun/email tersebut tidak bisa membuat reservasi baru |
+| Unit ditarik | Unit rusak/hilang bisa ditarik dari stok (`out_of_service`); dikembalikan lewat edit alat setelah diperbaiki |
+
+Mengapa **puncak harian**, bukan jumlah total? Contoh stok tenda 4 unit: booking A memakai 3 unit tanggal 1–2, booking B memakai 3 unit tanggal 5–6. Keduanya sah karena tidak pernah lebih dari 3 unit dipakai di hari yang sama. Menjumlahkan total (6) akan salah menolak booking B.
+
+## 7. Desain database (ERD)
+
+```mermaid
+erDiagram
+    users ||--o{ bookings : "memesan"
+    users ||--o{ cancellation_requests : "mengajukan"
+    users ||--o{ articles : "menulis"
+    users ||--o{ activity_logs : "melakukan"
+    categories ||--o{ items : "berisi"
+    packages ||--o{ item_package : "tersusun dari"
+    items ||--o{ item_package : "menjadi isi"
+    bookings ||--|{ booking_lines : "berisi"
+    items ||--o{ booking_lines : "disewa satuan"
+    packages ||--o{ booking_lines : "disewa paket"
+    bookings ||--o{ cancellation_requests : "punya"
+    bookings ||--o{ damage_reports : "punya"
+    items ||--o{ damage_reports : "rusak/hilang"
+
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string phone
+        string role "admin|staff|user"
+        bool is_active
+        string password "bcrypt"
+    }
+    categories {
+        bigint id PK
+        string name
+        string slug UK
+    }
+    items {
+        bigint id PK
+        bigint category_id FK
+        string name
+        int daily_rate
+        int deposit
+        int replacement_cost
+        int total_stock
+        int out_of_service
+        bool is_active
+    }
+    packages {
+        bigint id PK
+        string name
+        int daily_rate
+        int deposit
+        bool is_active
+    }
+    item_package {
+        bigint package_id FK
+        bigint item_id FK
+        int qty
+    }
+    bookings {
+        bigint id PK
+        string code UK
+        string access_token
+        bigint user_id FK
+        string contact_email
+        date start_date
+        date end_date
+        string status
+        string payment_status
+        int subtotal
+        int deposit
+        int total
+        int damage_total
+        int deposit_refund
+        int replacement_due
+        string replacement_status
+    }
+    booking_lines {
+        bigint id PK
+        bigint booking_id FK
+        bigint item_id FK
+        bigint package_id FK
+        string name "snapshot"
+        int qty
+        int daily_rate
+        int line_total
+    }
+    cancellation_requests {
+        bigint id PK
+        bigint booking_id FK
+        text reason
+        string status "pending|approved|rejected"
+        int refund_amount
+        text staff_note
+        bigint handled_by FK
+    }
+    damage_reports {
+        bigint id PK
+        bigint booking_id FK
+        bigint item_id FK
+        string type "rusak|hilang"
+        int qty
+        int charge_amount
+        bool removed_from_stock
+    }
+    articles {
+        bigint id PK
+        string title
+        string slug UK
+        text body "markdown"
+        bool is_published
+    }
+    activity_logs {
+        bigint id PK
+        bigint user_id FK
+        string action
+        string description
+        string ip_address
+    }
+```
+
+Keputusan desain:
+
+- **Uang** disimpan sebagai integer rupiah, bebas galat pembulatan desimal.
+- **Stok tidak dikurangi secara fisik** saat booking. Sisa stok dihitung dari booking yang menahan stok, sehingga pembatalan/kedaluwarsa otomatis melepas stok tanpa risiko angka stok tidak sinkron.
+- **`booking_lines.name` dan tarif adalah snapshot**, jadi riwayat transaksi tidak berubah walau harga alat diubah. Alat/paket yang punya riwayat transaksi tidak bisa dihapus (cukup dinonaktifkan).
+- **Kunci baris** (`lockForUpdate`) pada alat saat membuat booking mencegah dua pemesan bersamaan melewati stok di MySQL.
+- Index pada `bookings(status)`, `bookings(start_date, end_date)`, email & HP untuk cek booking.
+
+Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_tokens`.
+
+## 8. Arsitektur dan teknologi
+
+| Lapisan | Pilihan | Alasan |
+|---|---|---|
+| Framework | **Laravel 13** (PHP 8.3) | Routing, ORM Eloquent, validasi, autentikasi, migrasi, testing dalam satu paket |
+| Database | **MySQL** (produksi), SQLite (lokal/tes) | MySQL umum di hosting; migrasi ditulis netral sehingga berjalan di keduanya |
+| View | **Blade** + komponen anonim | Server-side rendering, cepat, SEO-friendly, sederhana |
+| CSS | **Tailwind CSS 4** via Vite | Token desain di `@theme`, kelas utilitas konsisten |
+| Interaksi | **Alpine.js** | Kalkulator reservasi, cek stok langsung, menu seluler, form pengembalian |
+| Grafik | **Chart.js** (dimuat hanya di halaman laporan) | Ringan, bisa di-tree-shake |
+| QR | **bacon/bacon-qr-code** (SVG) | Tanpa ekstensi Imagick, tajam di semua layar |
+| Font | Archivo Variable (self-hosted via `@fontsource`) | Tanpa CDN eksternal, satu keluarga dengan sumbu lebar |
+| Tes | PHPUnit (fitur) | 31 tes alur utama |
+| CI | GitHub Actions | Build aset + tes otomatis setiap push |
+| Deploy | Railway (Railpack) + MySQL | Deploy dari GitHub, healthcheck `/up` |
+
+Pola kode:
+
+- **Controller tipis, logika di service.** `StockService` (perhitungan stok) dan `BookingService` (siklus booking, pembatalan, pengembalian) bisa dites terpisah dan dipakai ulang oleh seeder.
+- **Form Request** (`StoreBookingRequest`, `ItemRequest`) untuk validasi kompleks dengan pesan Bahasa Indonesia.
+- **Middleware `EnsureRole`** (`role:staff,admin`) untuk proteksi rute dan pengecekan akun nonaktif.
+- **`ActivityLogger`** mencatat setiap aksi staff/admin.
+- Konstanta status di model (`Booking::CONFIRMED`, dll.) agar tidak ada string ajaib tersebar.
+
+### Pemanfaatan AI
+
+Pengembangan dibantu **Claude (Anthropic) melalui Claude Code** sebagai asisten pemrograman:
+
+| Tahap | Peran AI | Kontrol manusia |
+|---|---|---|
+| Analisis | Merinci kebutuhan menjadi daftar fitur, aturan stok & refund | Memutuskan framework (Laravel), database (MySQL), nama brand |
+| Kode | Membuat migrasi, service, controller, view, seeder | Meninjau alur, menjalankan aplikasi |
+| Desain | Menyusun token warna/tipografi dan layout | Menilai hasil screenshot desktop & mobile |
+| Pengujian | Menulis tes fitur dan menjalankan uji browser (Playwright) | Memverifikasi skenario demo |
+| Dokumentasi | Menyusun dokumen ini dan diagram Mermaid | Melengkapi data anggota dan URL live |
+
+Contoh bug yang ditemukan lewat tes dan diperbaiki: model `User` baru tidak membawa nilai default `is_active` sebelum di-refresh dari database, sehingga middleware menganggap akun nonaktif.
+
+## 9. Keamanan
+
+| Aspek | Penerapan |
+|---|---|
+| Hash password | bcrypt lewat cast `hashed` di model `User`; password minimal 8 karakter berisi huruf dan angka |
+| Validasi input | Semua form divalidasi di server (format tanggal, nomor HP Indonesia, email RFC, rentang angka, panjang teks); validasi di browser hanya bantuan |
+| Proteksi rute | `auth` + `role:...`; pelanggan → 403 di dashboard, staff → 403 di menu admin; akun nonaktif dikeluarkan |
+| Kepemilikan data | Detail booking/pembatalan di akun hanya untuk pemilik (user_id atau email sama), selain itu 404 |
+| Akses tamu | Halaman bayar memakai token acak 40 karakter (`hash_equals`); kartu pengambilan butuh kode + email/HP |
+| CSRF | Token CSRF di semua form (bawaan Laravel) |
+| Brute force | Login 5 percobaan/menit per email+IP; throttle pada reservasi, bayar, cek booking, registrasi |
+| XSS | Blade meng-escape output; artikel Markdown dirender dengan `html_input: strip` |
+| Sesi | Regenerasi sesi saat login, invalidasi saat logout |
+| Integritas stok | Transaksi DB + `lockForUpdate`; stok dihitung ulang di server walau browser menampilkan sisa stok |
+| Audit | Catatan tindakan staff/admin dengan IP |
+
+## 10. UI/UX dan aksesibilitas
+
+**Konsep visual:** peta kontur topografi dan papan harga basecamp. Hero beranda memakai garis kontur (dihasilkan dari heightmap, `tools/generate-contours.py`) dengan jalur pendakian putus-putus menuju puncak. Elemen paling khas adalah **kartu pengambilan** berbentuk label alat (gear tag) dengan lubang tali, sobekan, dan QR.
+
+| Token | Nilai | Pemakaian |
+|---|---|---|
+| Kabut | `#E8EEE8` | Latar halaman |
+| Kertas | `#FAFCF9` | Panel, form |
+| Pinus | `#15302A` | Teks utama, sidebar dashboard |
+| Lumut | `#4A6B37` | Status sukses, grafik penyewaan |
+| Flysheet | `#F26B2D` | Tombol utama, jalur, fokus keyboard |
+| Senja | `#2C5072` | Tautan, status sedang disewa |
+
+Tipografi: **Archivo** variabel; judul dipersempit (lebar 64–72%, tebal 800) seperti papan petunjuk jalur, teks isi lebar normal. Angka harga memakai angka tabular.
+
+Aksesibilitas dasar:
+
+- Kontras teks ≥ 4,5:1 (pinus di atas oranye 4,65:1; teks redup 5,0:1).
+- Fokus keyboard terlihat (garis oranye 3 px), tautan "Lewati ke konten".
+- Label terhubung ke setiap input, pesan galat lewat `aria-describedby` dan `aria-invalid`.
+- Status selalu berupa teks + warna (tidak hanya warna).
+- Grafik punya `aria-label` dan tabel data cadangan.
+- Target sentuh minimal 44 px; `prefers-reduced-motion` dihormati.
+- Responsif dari 360 px sampai desktop; tabel lebar bisa digeser horizontal di dalam panel.
+
+## 11. Deployment
+
+### Opsi utama: Railway (gratis/trial, deploy dari GitHub)
+
+1. Buat akun di railway.com, pilih **New Project → Deploy from GitHub repo** → pilih repositori ini.
+2. Di project yang sama, tambahkan **Database → MySQL**.
+3. Di service aplikasi, buka **Variables** dan isi:
+
+   ```
+   APP_NAME="BeWild Outdoor"
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_KEY=base64:...            # hasil: php artisan key:generate --show
+   APP_URL=https://<domain-railway-anda>
+   APP_LOCALE=id
+   APP_TIMEZONE=Asia/Jakarta
+   DB_CONNECTION=mysql
+   DB_URL=${{MySQL.MYSQL_URL}}
+   SESSION_DRIVER=database
+   CACHE_STORE=database
+   LOG_CHANNEL=stderr
+   ```
+
+4. `railway.json` sudah mengatur build (Railpack mendeteksi Laravel, menjalankan `composer install` dan `npm run build`), pre-deploy `php artisan bewild:setup` (migrasi + data demo bila database kosong), dan healthcheck `/up`.
+5. Buka **Settings → Networking → Generate Domain**. URL tersebut adalah URL live untuk dikumpulkan.
+
+### Opsi lain: shared hosting / cPanel
+
+1. Jalankan `composer install --no-dev --optimize-autoloader` dan `npm ci && npm run build` di komputer sendiri.
+2. Unggah seluruh folder; arahkan document root domain ke folder `public/`.
+3. Buat database MySQL di cPanel, isi `.env` (salin dari `.env.example`, `APP_ENV=production`, `APP_DEBUG=false`).
+4. Jalankan `php artisan key:generate` lalu `php artisan bewild:setup` (lewat Terminal cPanel atau SSH).
+5. Opsional: cron `* * * * * php /path/artisan schedule:run` untuk merapikan booking kedaluwarsa (tanpa cron pun stok tetap dilepas otomatis saat halaman dibuka).
+
+## 12. Instalasi lokal
+
+Prasyarat: PHP 8.3+, Composer, Node.js 22+, MySQL 8 (atau SQLite untuk coba cepat).
+
+```bash
+git clone <url-repo> bewild && cd bewild
+composer install
+npm install && npm run build
+cp .env.example .env
+php artisan key:generate
+# MySQL: buat database "bewild" lalu sesuaikan DB_* di .env
+# SQLite: set DB_CONNECTION=sqlite, hapus baris DB_HOST..DB_PASSWORD, lalu: touch database/database.sqlite
+php artisan bewild:setup
+php artisan serve
+```
+
+Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan migrate:fresh --seed`.
+
+## 13. Pengujian
+
+```bash
+php artisan test
+```
+
+Hasil terakhir: **31 tes, 178 assertion, semua lulus.**
+
+| Berkas | Yang diuji |
+|---|---|
+| `StockAvailabilityTest` | Booking dalam stok; tolak melebihi stok; tanggal bertumpuk vs tidak; paket memakai stok komponen; unit rusak tidak bisa disewa; booking kedaluwarsa melepas stok; validasi input (tanggal lalu, HP, email, persetujuan, maks 14 hari, pilihan kosong) |
+| `BookingLifecycleTest` | Bayar sandbox; token salah ditolak; cek booking hanya dengan kontak cocok (format HP +62 diterima) dan menampilkan QR + checklist; pembatalan disetujui → cancelled + stok lepas + refund + log; pembatalan ditolak; user lain tidak bisa membatalkan; pengembalian dengan kehilangan → potong deposit + tagihan + unit ditarik + blokir reservasi baru sampai lunas; serah terima sebelum tanggal ditolak; snapshot baris paket |
+| `AuthAndAccessTest` | Login 3 akun demo; password salah; registrasi meng-hash password dan menautkan booking tamu; tamu dialihkan ke login; user 403 di dashboard; staff 403 di menu admin; admin membuat akun + log; admin tidak bisa menurunkan diri; akun nonaktif dikeluarkan |
+| `CatalogManagementTest` | Semua halaman publik 200; CRUD alat + validasi unit rusak ≤ stok; alat dalam paket tidak bisa dihapus; CRUD kategori + cegah duplikat & hapus kategori berisi; CRUD paket; CRUD artikel + HTML mentah dibuang |
+
+Uji manual tambahan: alur reservasi → bayar gagal → bayar sukses → kartu pengambilan di browser (Playwright), serta screenshot semua halaman dashboard di lebar 1366 px dan 390 px tanpa scroll horizontal.
+
+## 14. Struktur repositori
+
+```
+app/
+  Http/Controllers/        HomeController, CatalogController, ReservationController, PaymentController,
+                           BookingCheckController, ArticleController
+    Auth/                  AuthController (login, daftar, keluar)
+    Account/               AccountController (riwayat, pembatalan, penggantian, profil)
+    Dashboard/             Dashboard, Booking, Cancellation, DamageReport, Item, Category, Package, Article, Report
+    Admin/                 UserController, ActivityLogController
+  Http/Middleware/         EnsureRole (proteksi per peran)
+  Http/Requests/           StoreBookingRequest, ItemRequest
+  Models/                  User, Category, Item, Package, Booking, BookingLine, CancellationRequest,
+                           DamageReport, Article, ActivityLog
+  Services/                StockService, BookingService, ActivityLogger
+  Support/helpers.php      rupiah(), tanggal()
+database/migrations/       users, katalog, booking, konten & log
+database/seeders/          DatabaseSeeder (akun demo), CatalogSeeder, ArticleSeeder, BookingSeeder
+resources/css/app.css      Token desain + komponen
+resources/js/              app.js (Alpine: reservasi, pengembalian), charts.js (laporan)
+resources/views/
+  components/              layout.public, layout.dashboard, field, status, flash, logo, contours
+  public/                  beranda, katalog, reservasi, pembayaran, cek booking, artikel
+  account/ auth/           halaman pelanggan
+  dashboard/ admin/        halaman staff & admin
+  errors/                  403, 404, 419, 429, 500
+routes/web.php             Semua rute, dikelompokkan per peran
+routes/console.php         bewild:setup, bewild:expire-bookings
+tests/Feature/             31 tes fitur
+docs/DOKUMENTASI.md        Dokumen ini
+railway.json               Konfigurasi deploy
+```
+
+## 15. Batasan dan pengembangan lanjutan
+
+- Pembayaran dan refund hanya simulasi sandbox; integrasi nyata (Midtrans/Xendit) bisa menggantikan `PaymentController::pay` dengan callback webhook.
+- Email konfirmasi belum dikirim; kode booking tampil di layar dan tersimpan di akun.
+- QR berisi kode booking + potongan hash token (dummy); staff mencocokkan kode di dashboard.
+- Perubahan isi paket memengaruhi perhitungan stok booking aktif yang memakai paket tersebut (diberi peringatan di form).
