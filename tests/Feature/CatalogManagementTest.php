@@ -83,7 +83,7 @@ class CatalogManagementTest extends TestCase
     public function test_article_crud_strips_raw_html(): void
     {
         $this->actingAs($this->staff)->post(route('dashboard.articles.store'), [
-            'title' => 'Glamping minimalis', 'excerpt' => 'Ringkasan',
+            'title' => 'Memilih lokasi tenda', 'excerpt' => 'Ringkasan',
             'body' => "## Judul\n\nIsi aman <script>alert('x')</script> dengan **tebal** dan teks cukup panjang untuk validasi.", 'is_published' => '1',
         ])->assertRedirect(route('dashboard.articles.index'));
 
@@ -91,7 +91,7 @@ class CatalogManagementTest extends TestCase
         $this->get(route('articles.show', $article->slug))->assertOk()->assertSee('<strong>tebal</strong>', false)->assertDontSee("<script>alert('x')</script>", false);
 
         $this->actingAs($this->staff)->put(route('dashboard.articles.update', $article), [
-            'title' => 'Glamping minimalis', 'excerpt' => 'Ringkasan', 'body' => $article->body, 'is_published' => '0',
+            'title' => 'Memilih lokasi tenda', 'excerpt' => 'Ringkasan', 'body' => $article->body, 'is_published' => '0',
         ]);
         $this->get(route('articles.show', $article->slug))->assertNotFound();
 

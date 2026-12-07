@@ -6,7 +6,7 @@ Web aplikasi full-stack (pelanggan, staff, admin) berbasis Laravel 13.
 | | |
 |---|---|
 | Nama produk | BeWild Outdoor |
-| Jenis layanan | Persewaan alat camping (tenda, alat tidur, alat masak, carrier, penerangan, glamping) |
+| Jenis layanan | Persewaan alat camping (tenda, alat tidur, alat masak, carrier, penerangan, perabot kemah). Sesuai tugas Kelas A, cakupannya hanya reservasi alat camping, tanpa glamping. |
 | Anggota | 1 orang (lihat [bagian 3](#3-pembagian-kerja-jobdesk)) |
 | Repositori | `ezbags/sewaalatcamping` |
 | URL live | *diisi setelah deploy, lihat [bagian 11](#11-deployment)* |
@@ -98,7 +98,7 @@ Linimasa pengerjaan:
 |---|---|---|
 | Ringkasan alat, paket, cara reservasi, kontak | Beranda: daftar harga per kategori, 3 paket, 4 pos cara sewa, kontak | `/`, `/katalog` |
 | Pilih alat/paket, tanggal, jumlah, data kontak; validasi stok per rentang tanggal | Form reservasi dengan sisa stok langsung (AJAX) + validasi ulang di server dengan kunci baris | `/reservasi`, `StockService` |
-| Minimal 3 artikel | 4 artikel: memilih tenda, checklist 2H1M, glamping minimalis, merawat sleeping bag | `/artikel` |
+| Minimal 3 artikel | 4 artikel: memilih tenda, checklist 2H1M, memilih lokasi mendirikan tenda, merawat sleeping bag | `/artikel` |
 | Cek booking (kode + email/HP), verifikasi confirmed, kartu pengambilan/QR/checklist | Kartu pengambilan berbentuk label alat, QR SVG, daftar alat, checklist serah terima | `/cek-booking` |
 | Form alasan pembatalan, status pending/approved/rejected di profil | Form di detail booking akun; status tampil di riwayat dan bagian "Status pembatalan" | `/akun`, `/akun/booking/{kode}` |
 | Grafik penyewaan per periode, pembatalan, pemakaian stok | Halaman Laporan (12 bulan/12 minggu) + tabel cadangan | `/dashboard/laporan` |

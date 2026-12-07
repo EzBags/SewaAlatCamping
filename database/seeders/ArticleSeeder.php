@@ -91,35 +91,41 @@ Lupa satu barang kecil bisa merusak satu perjalanan. Kami menyusun checklist ini
 MD,
             ],
             [
-                'Glamping minimalis: nyaman tanpa ribet',
-                'Kemah santai tidak harus membawa satu mobil penuh. Begini cara menata glamping berdua dengan barang secukupnya.',
+                'Memilih lokasi mendirikan tenda yang aman',
+                'Tenda sebagus apa pun tetap bisa kebanjiran atau roboh kalau salah tempat. Lima hal yang perlu dicek sebelum memasang pasak pertama.',
                 12,
                 <<<'MD'
-Glamping atau *glamorous camping* sering dibayangkan mahal: tenda besar, kasur, lampu gantung di mana-mana. Padahal kenyamanan datang dari beberapa barang yang tepat, bukan dari banyaknya barang.
+Banyak masalah di malam pertama camping bukan karena alatnya, tapi karena lokasi tenda. Sebelum membuka tas tenda, luangkan lima menit untuk memeriksa sekeliling.
 
-## Mulai dari tempat tidur
+## 1. Cari tanah yang rata dan sedikit lebih tinggi
 
-Tidur nyenyak adalah 80% dari kesan glamping. Ganti matras spons dengan **matras angin** setebal 5 cm, lalu bawa selimut dari rumah alih-alih sleeping bag. Tenda 4 orang untuk berdua memberi ruang untuk duduk tegak dan menaruh tas di dalam.
+Tanah miring membuat badan merosot sepanjang malam. Tanah cekung menjadi tempat air berkumpul saat hujan. Pilih permukaan rata yang sedikit lebih tinggi dari sekitarnya, lalu singkirkan batu dan ranting tajam yang bisa melubangi lantai tenda.
 
-## Satu area duduk yang rapi
+## 2. Jauhi jalur air dan tepi sungai
 
-Satu **meja lipat** dan dua **kursi lipat** sudah membuat area makan terasa seperti teras rumah. Pasang flysheet di atasnya kalau cuaca tidak menentu.
+Bekas aliran air terlihat dari tanah yang berpasir, kerikil yang tersusun, atau rumput yang rebah searah. Jangan mendirikan tenda di situ. Beri jarak minimal 20 meter dari sungai, karena debit air bisa naik cepat saat hujan di hulu.
 
-## Cahaya hangat, bukan terang
+## 3. Perhatikan pohon di atasmu
 
-Satu **lampu tenda LED** di dalam dan satu di area duduk sudah cukup. Hindari lampu putih terlalu terang yang menarik serangga.
+Pohon memberi teduh, tapi dahan mati bisa jatuh saat angin kencang. Lihat ke atas sebelum memasang tenda. Hindari juga pohon tinggi yang berdiri sendiri saat musim petir.
 
-## Pilih lokasi yang mendukung
+## 4. Atur arah pintu tenda
 
-Bumi perkemahan dengan toilet dan air bersih membuat glamping tetap santai. Beberapa lokasi favorit pelanggan kami: Ranca Upas, Kalibiru, dan tepi Danau Toba.
+Arahkan pintu membelakangi arah angin dominan agar angin dingin tidak langsung masuk. Di gunung, angin biasanya bertiup dari lembah ke puncak pada siang hari dan sebaliknya pada malam hari.
 
-## Yang tidak perlu dibawa
+## 5. Ikuti aturan area camp
 
-- Peralatan masak lengkap, jika lokasi menyediakan warung
-- Banyak dekorasi. Satu kain motif dan satu lampu sudah cukup untuk foto
-- Pakaian berlebihan. Dua set cukup untuk satu malam
+- Dirikan tenda hanya di area yang diizinkan pengelola jalur atau bumi perkemahan.
+- Jaga jarak dari tenda kelompok lain dan dari area masak.
+- Bawa turun semua sampah, termasuk sisa makanan.
 
-**Paket Glamping Minimalis** di katalog kami berisi persis daftar di atas, plus hammock untuk sore hari.
+## Saat tenda sudah berdiri
+
+1. Pasang semua pasak dengan sudut sekitar 45 derajat, miring menjauhi tenda.
+2. Kencangkan tali flysheet agar tidak menempel ke dinding dalam.
+3. Gali parit kecil hanya jika diizinkan, dan timbun kembali sebelum pulang.
+
+Butuh tenda yang cepat berdiri? **Tenda Dome 2 Orang** di katalog kami bisa didirikan dalam sekitar 10 menit dan sudah termasuk pasak serta tali.
 MD,
             ],
             [

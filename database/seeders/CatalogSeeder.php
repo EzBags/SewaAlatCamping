@@ -25,7 +25,7 @@ class CatalogSeeder extends Seeder
                 ['Sleeping Bag Polar', 12000, 20, 20000, 200000, 'Nyaman untuk suhu 15–20 °C. Pilihan aman untuk bumi perkemahan dan gunung rendah.'],
                 ['Sleeping Bag Down -5 °C', 30000, 6, 50000, 900000, 'Isian bulu angsa, comfort limit 0 °C. Untuk Semeru, Rinjani, atau pendakian musim kemarau.'],
                 ['Matras Spons', 5000, 25, 0, 50000, 'Matras gulung ringan yang menahan dingin dari tanah.'],
-                ['Matras Angin', 15000, 10, 25000, 350000, 'Tebal 5 cm, dipompa dengan kantong. Lebih empuk untuk glamping atau kemah keluarga.'],
+                ['Matras Angin', 15000, 10, 25000, 350000, 'Tebal 5 cm, dipompa dengan kantong. Lebih empuk dan lebih hangat daripada matras spons.'],
             ]],
             ['Peralatan Masak', 'Kompor dan nesting.', [
                 ['Kompor Portable', 12000, 12, 25000, 250000, 'Kompor lipat untuk gas kaleng 230 g (gas tidak termasuk, tersedia di basecamp).'],
@@ -40,7 +40,7 @@ class CatalogSeeder extends Seeder
                 ['Lampu Tenda LED', 8000, 15, 10000, 90000, 'Lampu gantung isi ulang USB, tahan 8 jam.'],
                 ['Trekking Pole (sepasang)', 15000, 10, 25000, 300000, 'Aluminium, bisa dilipat 3 bagian. Mengurangi beban lutut saat turun.'],
             ]],
-            ['Glamping', 'Perabot ringkas untuk kemah santai.', [
+            ['Perabot Kemah', 'Kursi, meja, dan hammock ringkas untuk area camp.', [
                 ['Kursi Lipat', 10000, 16, 15000, 180000, 'Kursi lipat sandaran tinggi, kapasitas 120 kg.'],
                 ['Meja Lipat', 15000, 6, 25000, 300000, 'Meja aluminium 90 x 60 cm, dilipat seukuran tas laptop.'],
                 ['Hammock', 12000, 8, 15000, 200000, 'Parasut double layer, termasuk webbing pengikat pohon.'],
@@ -71,8 +71,8 @@ class CatalogSeeder extends Seeder
             ['Paket Kemah Keluarga', 159000, 125000, 'Untuk empat orang di bumi perkemahan: tenda besar, alat tidur, alat masak, lampu, dan kursi santai.', [
                 'Tenda Dome 4 Orang' => 1, 'Sleeping Bag Polar' => 4, 'Matras Spons' => 4, 'Kompor Portable' => 1, 'Nesting Cooking Set' => 1, 'Lampu Tenda LED' => 1, 'Kursi Lipat' => 4,
             ]],
-            ['Paket Glamping Minimalis', 115000, 100000, 'Kemah santai berdua yang tetap rapi: matras angin, meja-kursi, lampu, dan hammock.', [
-                'Tenda Dome 4 Orang' => 1, 'Matras Angin' => 2, 'Kursi Lipat' => 2, 'Meja Lipat' => 1, 'Lampu Tenda LED' => 1, 'Hammock' => 1,
+            ['Paket Pendaki Solo', 109000, 100000, 'Untuk pendakian sendiri ke gunung tinggi: tenda ultralight, sleeping bag down, matras angin, alat masak, headlamp, dan trekking pole.', [
+                'Tenda Ultralight 1 Orang' => 1, 'Sleeping Bag Down -5 °C' => 1, 'Matras Angin' => 1, 'Kompor Portable' => 1, 'Nesting Cooking Set' => 1, 'Headlamp' => 1, 'Trekking Pole (sepasang)' => 1,
             ]],
         ];
 

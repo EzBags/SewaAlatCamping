@@ -94,7 +94,7 @@ class BookingSeeder extends Seeder
         $carrier = Item::where('slug', 'carrier-60-l')->first();
         $pendaki = Package::where('slug', 'paket-pendaki-berdua')->first();
         $keluarga = Package::where('slug', 'paket-kemah-keluarga')->first();
-        $glamping = Package::where('slug', 'paket-glamping-minimalis')->first();
+        $solo = Package::where('slug', 'paket-pendaki-solo')->first();
         $contact = ['contact_name' => $demoUser->name, 'contact_email' => $demoUser->email, 'contact_phone' => $demoUser->phone];
 
         // 1) Terkonfirmasi, mulai minggu depan: coba Cek Booking & ajukan pembatalan.
@@ -113,18 +113,18 @@ class BookingSeeder extends Seeder
 
         // 4) Selesai dengan kerusakan → tagihan penggantian belum dibayar (dibuat setelah booking lain milik user demo,
         //    karena tagihan yang belum lunas memblokir reservasi baru).
-        $b = $this->make(['start_date' => today()->subDays(12)->toDateString(), 'end_date' => today()->subDays(10)->toDateString(), 'packages' => [$glamping->id => 1]] + $contact, $demoUser, 'BW-RUSAK7');
+        $b = $this->make(['start_date' => today()->subDays(12)->toDateString(), 'end_date' => today()->subDays(10)->toDateString(), 'packages' => [$solo->id => 1]] + $contact, $demoUser, 'BW-RUSAK7');
         $this->paid($b, now()->subDays(15));
         $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDays(12)->setTime(9, 0)]);
         $matrasAngin = Item::where('slug', 'matras-angin')->first();
-        $meja = Item::where('slug', 'meja-lipat')->first();
+        $pole = Item::where('slug', 'trekking-pole-sepasang')->first();
         $b->damageReports()->createMany([
             ['item_id' => $matrasAngin->id, 'type' => 'rusak', 'qty' => 1, 'description' => 'Bocor halus di sambungan katup, tidak bisa menahan angin.', 'charge_amount' => 150000, 'removed_from_stock' => true, 'reported_by' => $staff->id],
-            ['item_id' => $meja->id, 'type' => 'hilang', 'qty' => 1, 'description' => 'Meja lipat tidak ikut dikembalikan, menurut pelanggan tertinggal di lokasi.', 'charge_amount' => $meja->replacement_cost, 'removed_from_stock' => true, 'reported_by' => $staff->id],
+            ['item_id' => $pole->id, 'type' => 'hilang', 'qty' => 1, 'description' => 'Trekking pole tidak ikut dikembalikan, menurut pelanggan tertinggal di pos 3.', 'charge_amount' => $pole->replacement_cost, 'removed_from_stock' => true, 'reported_by' => $staff->id],
         ]);
         $matrasAngin->increment('out_of_service');
-        $meja->increment('out_of_service');
-        $damage = 150000 + $meja->replacement_cost;
+        $pole->increment('out_of_service');
+        $damage = 150000 + $pole->replacement_cost;
         $b->update([
             'status' => Booking::RETURNED, 'returned_at' => today()->subDays(10)->setTime(16, 40), 'damage_total' => $damage,
             'deposit_refund' => max(0, $b->deposit - $damage), 'replacement_due' => max(0, $damage - $b->deposit), 'replacement_status' => 'unpaid',
