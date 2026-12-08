@@ -12,13 +12,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  */
 class Package extends Model
 {
-    protected $fillable = ['name', 'slug', 'description', 'daily_rate', 'deposit', 'is_active'];
+    protected $fillable = ['name', 'slug', 'description', 'daily_rate', 'is_active'];
 
     protected function casts(): array
     {
         return [
             'daily_rate' => 'integer',
-            'deposit' => 'integer',
             'is_active' => 'boolean',
         ];
     }

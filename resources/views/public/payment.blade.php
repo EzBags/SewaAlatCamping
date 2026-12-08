@@ -14,19 +14,18 @@
         <div class="panel mt-8 p-6">
             <h2 class="text-3xl">Rincian</h2>
             <p class="mt-1 text-muted">{{ tanggal($booking->start_date, 'l, j F Y') }} sampai {{ tanggal($booking->end_date, 'l, j F Y') }} ({{ $booking->days }} hari)</p>
-            <table class="table mt-4">
-                <thead><tr><th scope="col">Alat/paket</th><th scope="col" class="text-right">Jumlah</th><th scope="col" class="text-right">Subtotal</th></tr></thead>
-                <tbody>
-                    @foreach ($booking->lines as $line)
-                        <tr><td>{{ $line->name }}<br><span class="text-sm text-muted">{{ rupiah($line->daily_rate) }}/hari</span></td><td class="tabular text-right">{{ $line->qty }}</td><td class="tabular text-right">{{ rupiah($line->line_total) }}</td></tr>
-                    @endforeach
-                </tbody>
-                <tfoot>
-                    <tr><td colspan="2" class="text-right">Sewa</td><td class="tabular text-right">{{ rupiah($booking->subtotal) }}</td></tr>
-                    <tr><td colspan="2" class="text-right">Deposit (dikembalikan setelah cek kondisi)</td><td class="tabular text-right">{{ rupiah($booking->deposit) }}</td></tr>
-                    <tr><td colspan="2" class="text-right text-xl font-bold">Total</td><td class="tabular text-right text-xl font-bold">{{ rupiah($booking->total) }}</td></tr>
-                </tfoot>
-            </table>
+            <ul class="mt-4 divide-y divide-line border-y border-line">
+                @foreach ($booking->lines as $line)
+                    <li class="flex items-start justify-between gap-4 py-3">
+                        <span class="min-w-0">{{ $line->qty }}× {{ $line->name }}<br><span class="text-sm text-muted">{{ rupiah($line->daily_rate) }}/hari × {{ $booking->days }} hari</span></span>
+                        <span class="tabular shrink-0">{{ rupiah($line->line_total) }}</span>
+                    </li>
+                @endforeach
+            </ul>
+            <dl class="mt-3 space-y-1">
+                <div class="flex justify-between gap-4 text-xl font-bold"><dt>Total bayar</dt><dd class="tabular">{{ rupiah($booking->total) }}</dd></div>
+                <div class="flex justify-between gap-4 text-sm text-muted"><dt>Jaminan</dt><dd class="text-right">Tanpa deposit. Bawa KTP asli saat ambil alat.</dd></div>
+            </dl>
         </div>
 
         @if ($booking->status === \App\Models\Booking::PENDING_PAYMENT)

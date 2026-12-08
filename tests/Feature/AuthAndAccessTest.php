@@ -100,7 +100,7 @@ class AuthAndAccessTest extends TestCase
         $booking = Booking::create([
             'code' => 'BW-ABC234', 'access_token' => 'token', 'contact_name' => 'Uji', 'contact_email' => 'uji@contoh.id',
             'contact_phone' => '081200000000', 'start_date' => today()->toDateString(), 'end_date' => today()->toDateString(),
-            'days' => 1, 'status' => 'confirmed', 'payment_status' => 'paid', 'subtotal' => 0, 'deposit' => 0, 'total' => 0,
+            'days' => 1, 'status' => 'confirmed', 'payment_status' => 'paid', 'subtotal' => 0, 'total' => 0,
         ]);
         $show = route('dashboard.bookings.show', $booking->code);
 

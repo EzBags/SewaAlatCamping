@@ -38,7 +38,7 @@
                             @endif
                             <p class="text-sm text-muted">{{ $booking->lines->map(fn ($l) => $l->qty.'× '.$l->name)->join(', ') }}</p>
                         </div>
-                        <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}">@csrf<button class="btn btn-dark btn-sm">Serahkan alat</button></form>
+                        <a href="{{ route('dashboard.bookings.show', $booking->code) }}#serah" class="btn btn-dark btn-sm">Serahkan alat</a>
                     </div>
                 @empty
                     <p class="p-5 text-muted">Tidak ada jadwal pengambilan hari ini.</p>

@@ -31,32 +31,28 @@
         <section class="panel p-5" aria-labelledby="bayar">
             <h2 id="bayar" class="text-2xl">Pembayaran</h2>
             <dl class="mt-3 space-y-1">
-                <div class="flex justify-between"><dt>Sewa</dt><dd class="tabular">{{ rupiah($booking->subtotal) }}</dd></div>
-                <div class="flex justify-between"><dt>Deposit</dt><dd class="tabular">{{ rupiah($booking->deposit) }}</dd></div>
-                <div class="flex justify-between font-bold"><dt>Total</dt><dd class="tabular">{{ rupiah($booking->total) }}</dd></div>
+                <div class="flex justify-between gap-3 font-bold"><dt>Biaya sewa</dt><dd class="tabular">{{ rupiah($booking->total) }}</dd></div>
                 <div class="flex justify-between text-sm text-muted"><dt>Status</dt><dd>{{ ['paid' => 'Lunas', 'unpaid' => 'Belum dibayar', 'refunded' => 'Direfund'][$booking->payment_status] ?? $booking->payment_status }}</dd></div>
                 @if ($booking->payment_ref)
                     <div class="flex justify-between text-sm text-muted"><dt>Ref. sandbox</dt><dd class="tabular">{{ $booking->payment_ref }}</dd></div>
                 @endif
-                @if ($booking->status === 'returned')
-                    <div class="flex justify-between border-t border-line pt-1"><dt>Deposit kembali</dt><dd class="tabular">{{ rupiah($booking->deposit_refund) }}</dd></div>
-                @endif
+                <div class="flex justify-between gap-3 border-t border-line pt-1 text-sm"><dt>Jaminan KTP</dt><dd class="text-right">{{ $booking->holdsIdCard() ? 'Dititipkan sejak '.tanggal($booking->id_card_received_at, 'j M, H.i') : ($booking->id_card_returned_at ? 'Sudah dikembalikan' : 'Belum diterima') }}</dd></div>
             </dl>
         </section>
     </div>
 
     <section class="mt-8" aria-labelledby="isi">
         <h2 id="isi" class="text-3xl">Isi pesanan</h2>
-        <div class="panel mt-4 overflow-x-auto">
+        <div class="panel mt-4 table-wrap" tabindex="0" role="region" aria-label="Isi pesanan">
             <table class="table min-w-[560px]">
                 <thead><tr><th scope="col">Alat/paket</th><th scope="col" class="text-right">Jumlah</th><th scope="col" class="text-right">Tarif/hari</th><th scope="col" class="text-right">Subtotal</th></tr></thead>
                 <tbody>
                     @foreach ($booking->lines as $line)
                         <tr>
-                            <td>{{ $line->name }}@if ($line->package) <br><span class="text-sm text-muted">{{ $line->package->items->map(fn ($i) => $i->pivot->qty * $line->qty.'× '.$i->name)->join(', ') }}</span>@endif</td>
-                            <td class="tabular text-right">{{ $line->qty }}</td>
-                            <td class="tabular text-right">{{ rupiah($line->daily_rate) }}</td>
-                            <td class="tabular text-right">{{ rupiah($line->line_total) }}</td>
+                            <td data-label="Alat/paket">{{ $line->name }}@if ($line->package) <br><span class="text-sm text-muted">{{ $line->package->items->map(fn ($i) => $i->pivot->qty * $line->qty.'× '.$i->name)->join(', ') }}</span>@endif</td>
+                            <td data-label="Jumlah" class="tabular text-right">{{ $line->qty }}</td>
+                            <td data-label="Tarif/hari" class="tabular text-right">{{ rupiah($line->daily_rate) }}</td>
+                            <td data-label="Subtotal" class="tabular text-right">{{ rupiah($line->line_total) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -68,14 +64,20 @@
     @if ($booking->status === 'confirmed')
         <section class="panel mt-8 p-6" aria-labelledby="serah">
             <h2 id="serah" class="text-3xl">Serah terima</h2>
-            <p class="mt-2 text-pine-soft">Cocokkan kartu pengambilan (kode {{ $booking->code }}), cek identitas pemesan, lalu periksa alat bersama sesuai checklist.</p>
+            <p class="mt-2 text-pine-soft">Cocokkan kartu pengambilan (kode {{ $booking->code }}), terima KTP asli atas nama <strong>{{ $booking->contact_name }}</strong> sebagai jaminan, lalu periksa alat bersama sesuai checklist.</p>
             @if ($booking->start_date->isFuture())
                 <p class="mt-3 font-bold text-amber">Alat baru bisa diserahkan mulai {{ tanggal($booking->start_date, 'j F Y') }}.</p>
             @else
-                <div class="mt-4 flex flex-wrap gap-2">
-                    <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}">@csrf<button class="btn btn-dark">Tandai alat sudah diambil</button></form>
-                    <form method="post" action="{{ route('dashboard.bookings.no-show', $booking->code) }}" data-confirm="Tandai {{ $booking->code }} tidak diambil? Stok dilepas, biaya sewa hangus, deposit dikembalikan." data-confirm-danger>@csrf<button class="btn btn-danger">Pelanggan tidak datang</button></form>
-                </div>
+                <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}" class="mt-4">
+                    @csrf
+                    <label class="flex items-start gap-3">
+                        <input type="checkbox" name="id_card" value="1" required class="mt-1 h-5 w-5 shrink-0" @error('id_card') aria-invalid="true" aria-describedby="id-card-error" @enderror>
+                        <span>KTP asli sudah saya terima dan namanya sesuai pemesan.</span>
+                    </label>
+                    @error('id_card') <p id="id-card-error" class="field-error">{{ $message }}</p> @enderror
+                    <button class="btn btn-dark mt-4">Serahkan alat</button>
+                </form>
+                <form method="post" action="{{ route('dashboard.bookings.no-show', $booking->code) }}" class="mt-3" data-confirm="Tandai {{ $booking->code }} tidak diambil? Stok dilepas dan biaya sewa hangus." data-confirm-danger>@csrf<button class="btn btn-danger">Pelanggan tidak datang</button></form>
                 <p class="mt-2 text-sm text-muted">Jika sampai {{ tanggal($booking->end_date, 'j F Y') }} alat tidak diambil, sistem otomatis menandainya tidak diambil.</p>
             @endif
         </section>
@@ -84,7 +86,7 @@
     @if ($booking->status === 'picked_up')
         <section id="pengembalian" class="panel mt-8 scroll-mt-6 p-6" aria-labelledby="kembali">
             <h2 id="kembali" class="text-3xl">Pengembalian dan cek kondisi</h2>
-            <p class="mt-2 max-w-3xl text-pine-soft">Periksa setiap alat. Untuk alat rusak/hilang, biaya ganti terisi otomatis (hilang = biaya ganti penuh, rusak = 50%) dan bisa diubah. Total biaya dan denda telat dipotong dari deposit {{ rupiah($booking->deposit) }}; kelebihannya menjadi tagihan wajib bagi pelanggan.</p>
+            <p class="mt-2 max-w-3xl text-pine-soft">Periksa setiap alat. Untuk alat rusak/hilang, biaya ganti terisi otomatis (hilang = biaya ganti penuh, rusak = 50%) dan bisa diubah. Total biaya dan denda telat menjadi tagihan wajib; tanpa tagihan, KTP jaminan langsung dikembalikan, dengan tagihan KTP ditahan sampai lunas.</p>
             <form method="post" action="{{ route('dashboard.bookings.return', $booking->code) }}" class="mt-5 space-y-4" data-confirm="Simpan hasil pemeriksaan dan tutup sewa {{ $booking->code }}?">
                 @csrf
                 @foreach ($usageItems as $row)
@@ -140,7 +142,7 @@
     @if ($booking->status === 'no_show')
         <section class="panel mt-8 p-6" aria-labelledby="noshow">
             <h2 id="noshow" class="text-3xl">Tidak diambil</h2>
-            <p class="mt-2">Pelanggan tidak datang mengambil alat. Biaya sewa {{ rupiah($booking->subtotal) }} hangus, deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
+            <p class="mt-2">Pelanggan tidak datang mengambil alat. Biaya sewa {{ rupiah($booking->subtotal) }} hangus.</p>
         </section>
     @endif
 
@@ -148,7 +150,7 @@
         <section class="panel mt-8 p-6" aria-labelledby="kondisi">
             <h2 id="kondisi" class="text-3xl">Hasil cek kondisi</h2>
             @if ($booking->damageReports->isEmpty() && $booking->late_fee === 0)
-                <p class="mt-2">Semua alat kembali tepat waktu dalam kondisi baik. Deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
+                <p class="mt-2">Semua alat kembali tepat waktu dalam kondisi baik. KTP jaminan sudah dikembalikan.</p>
             @else
                 <ul class="mt-3 divide-y divide-line">
                     @if ($booking->late_days > 0)
@@ -165,12 +167,10 @@
                     @endforeach
                 </ul>
                 <dl class="mt-3 max-w-md space-y-1 border-t border-line pt-3">
-                    <div class="flex justify-between"><dt>Total biaya</dt><dd class="tabular">{{ rupiah($booking->totalCharges()) }}</dd></div>
-                    <div class="flex justify-between"><dt>Deposit kembali</dt><dd class="tabular">{{ rupiah($booking->deposit_refund) }}</dd></div>
-                    <div class="flex justify-between font-bold"><dt>Tagihan wajib bayar</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
+                    <div class="flex justify-between gap-3 font-bold"><dt>Tagihan wajib bayar</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
                 </dl>
                 @if ($booking->replacement_status === 'unpaid')
-                    <form method="post" action="{{ route('dashboard.bookings.replacement', $booking->code) }}" class="mt-4" data-confirm="Tandai tagihan {{ rupiah($booking->replacement_due) }} sudah dibayar tunai/transfer?">@csrf<button class="btn btn-dark">Tandai penggantian lunas</button></form>
+                    <form method="post" action="{{ route('dashboard.bookings.replacement', $booking->code) }}" class="mt-4" data-confirm="Tandai tagihan {{ rupiah($booking->replacement_due) }} sudah dibayar tunai/transfer?">@csrf<button class="btn btn-dark">Tandai lunas & kembalikan KTP</button></form>
                 @endif
             @endif
         </section>

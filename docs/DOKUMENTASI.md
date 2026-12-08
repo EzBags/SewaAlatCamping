@@ -41,7 +41,7 @@ BeWild Outdoor adalah persewaan alat camping fiktif dengan basecamp di Jl. Kaliu
 2. Pengunjung memesan alat/paket untuk rentang tanggal tertentu. **Stok divalidasi per hari** pada rentang tersebut.
 3. Pembayaran lewat **gateway sandbox** (simulasi sukses/gagal), wajib dalam 60 menit.
 4. Pelanggan membuka **Cek booking** (kode + email/HP) untuk mendapatkan **kartu pengambilan** berisi QR dummy dan checklist serah terima.
-5. Staff menyerahkan alat, lalu saat pengembalian **memeriksa kondisi**. Kerusakan/kehilangan dipotong dari deposit; kelebihannya menjadi **tagihan penggantian wajib** bagi pelanggan.
+5. Pelanggan **tidak membayar deposit**. Saat mengambil alat, KTP asli dititipkan sebagai jaminan. Saat pengembalian staff **memeriksa kondisi**: bila semua baik dan tepat waktu KTP langsung dikembalikan; kerusakan/kehilangan/keterlambatan menjadi **tagihan wajib** dan KTP ditahan sampai lunas.
 6. Pelanggan bisa **mengajukan pembatalan** dengan alasan; staff menyetujui (booking dibatalkan, stok dilepas, refund dicatat) atau menolak.
 7. Staff/admin memantau ringkasan harian, transaksi, laporan grafik, dan mengelola katalog serta artikel. Admin juga mengelola akun dan melihat catatan tindakan staff.
 
@@ -60,7 +60,7 @@ Data contoh yang ikut dibuat seeder (kode tetap, mudah untuk demo):
 | `BW-TENDA2` | user demo | Terkonfirmasi, ambil 7 hari lagi | Cek booking (kode + `user@demo.test`), kartu pengambilan, ajukan pembatalan |
 | `BW-KEMAH4` | user demo | Sedang disewa, kembali besok | Staff: form pengembalian + cek kondisi |
 | `BW-BATAL5` | user demo | Pembatalan **menunggu** | Staff: setujui/tolak pembatalan |
-| `BW-RUSAK7` | user demo | Selesai, ada alat rusak & hilang | User: tagihan penggantian Rp350.000 (bayar sandbox). Selama belum lunas, user demo **tidak bisa membuat reservasi baru** |
+| `BW-RUSAK7` | user demo | Selesai, ada alat rusak & hilang | User: tagihan Rp450.000 (matras rusak + trekking pole hilang), KTP ditahan sampai lunas (bayar sandbox). Selama belum lunas, user demo **tidak bisa membuat reservasi baru** |
 | 2 booking | tamu | Ambil **hari ini** | Staff: "Sewa hari ini", tombol Serahkan alat |
 | `BW-TELAT3` | tamu | Sedang disewa, **telat 2 hari** | Staff: form pengembalian dengan denda keterlambatan |
 | ±85 booking | tamu | Riwayat 12 bulan | Grafik laporan |
@@ -84,7 +84,7 @@ Linimasa pengerjaan:
 
 | Tahap | Keluaran |
 |---|---|
-| 1. Analisis | Daftar fitur per peran, aturan stok/refund/deposit, diagram alur |
+| 1. Analisis | Daftar fitur per peran, aturan stok/refund/jaminan KTP, diagram alur |
 | 2. Database | 11 tabel, relasi, seeder akun demo + katalog + artikel + riwayat |
 | 3. Backend | `StockService`, `BookingService`, 14 controller, middleware peran |
 | 4. Frontend | 30+ view Blade, komponen (`x-field`, `x-status`, `x-ridges`), dashboard |
@@ -113,9 +113,9 @@ Linimasa pengerjaan:
 | Kebutuhan | Implementasi | Lokasi |
 |---|---|---|
 | Sewa hari ini, pembatalan menunggu, pendapatan dummy, tabel transaksi | Ringkasan: pengambilan & pengembalian hari ini, pembatalan menunggu, pendapatan bulan ini, 10 transaksi terbaru | `/dashboard` |
-| Terima/tolak pembatalan; jika diterima → cancelled, stok dilepas, catatan refund/deposit | Form keputusan dengan saran refund sesuai kebijakan dan catatan wajib | `/dashboard/pembatalan` |
+| Terima/tolak pembatalan; jika diterima → cancelled, stok dilepas, catatan refund | Form keputusan dengan saran refund sesuai kebijakan dan catatan wajib | `/dashboard/pembatalan` |
 | CRUD artikel | Tulis, edit, terbitkan/draf, hapus (Markdown) | `/dashboard/artikel` |
-| CRUD alat, kategori, stok total, tarif harian | CRUD alat (tarif, deposit, biaya ganti, stok total, unit rusak), kategori, paket | `/dashboard/alat`, `/dashboard/kategori`, `/dashboard/paket` |
+| CRUD alat, kategori, stok total, tarif harian | CRUD alat (tarif, biaya ganti, stok total, unit rusak, foto), kategori, paket | `/dashboard/alat`, `/dashboard/kategori`, `/dashboard/paket` |
 | Kondisi alat rusak/hilang, user wajib ganti | Form pengembalian per alat, laporan kerusakan, tagihan penggantian, unit ditarik dari stok | `/dashboard/booking/{kode}`, `/dashboard/kondisi-alat` |
 
 ### Admin
@@ -173,16 +173,15 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    K[Pelanggan datang dengan kartu pengambilan] --> L[Staff cocokkan kode & cek alat bersama]
+    K[Pelanggan datang dengan kartu pengambilan] --> L[Staff cocokkan kode, terima KTP asli<br/>sebagai jaminan, cek alat bersama]
     L --> M[Tandai diambil: Sedang disewa]
     M --> N[Pengembalian: staff cek kondisi per alat]
     N --> O{Ada rusak / hilang?}
-    O -- Tidak --> P[Selesai, deposit kembali utuh]
-    O -- Ya --> Q[Catat kerusakan, potong deposit<br/>opsional tarik unit dari stok]
-    Q --> R{"Biaya melebihi deposit?"}
-    R -- Tidak --> S[Selesai, sisa deposit kembali]
-    R -- Ya --> T[Selesai + tagihan penggantian wajib<br/>reservasi baru diblokir]
+    O -- Tidak --> P[Selesai, KTP langsung dikembalikan]
+    O -- Ya --> Q[Catat kerusakan / denda telat<br/>opsional tarik unit dari stok]
+    Q --> T[Selesai + tagihan wajib<br/>KTP ditahan, reservasi baru diblokir]
     T --> U["User bayar sandbox / staff tandai lunas"]
+    U --> V[KTP dikembalikan]
 ```
 
 ### 5.4 Alur pembatalan
@@ -198,7 +197,7 @@ sequenceDiagram
     W-->>S: Muncul di "Pembatalan menunggu" + badge menu
     S->>W: Lihat saran refund sesuai kebijakan
     alt Disetujui
-        S->>W: Nominal refund + catatan refund/deposit
+        S->>W: Nominal refund + catatan refund
         W->>W: Booking = Dibatalkan, stok otomatis dilepas, pembayaran = Direfund
         W->>W: Catat log "cancellation.approved"
     else Ditolak
@@ -236,18 +235,19 @@ Status yang **menahan stok**: `pending_payment` (≤60 menit), `confirmed`, `pic
 | Lama sewa | 1–14 hari, mulai paling cepat hari ini, maksimal 6 bulan ke depan |
 | Stok tersedia | `stok total − unit rusak/hilang − puncak pemakaian harian` pada rentang tanggal |
 | Paket | Memakai stok setiap alat penyusunnya (qty paket × qty komponen) |
-| Biaya | `tarif harian × jumlah × hari` + deposit (per unit/paket, tidak dikali hari) |
+| Biaya | `tarif harian × jumlah × hari`, dibayar online. Tanpa deposit uang. |
+| Jaminan | KTP asli dititipkan saat ambil (staff wajib mencentang konfirmasi sebelum bisa menyerahkan alat). Dikembalikan saat pengembalian bila tanpa tagihan, atau setelah tagihan lunas. |
 | Batas bayar | 60 menit sejak reservasi; lewat itu status `expired` |
 | Pengambilan | Hanya booking terkonfirmasi, mulai tanggal ambil, tanpa pembatalan menunggu |
-| Tidak diambil (no-show) | Staff bisa menandai sejak tanggal ambil; otomatis jika sampai tanggal selesai alat tidak diambil. Biaya sewa hangus, deposit dikembalikan, pengajuan batal yang menggantung ditutup. |
+| Tidak diambil (no-show) | Staff bisa menandai sejak tanggal ambil; otomatis jika sampai tanggal selesai alat tidak diambil. Biaya sewa hangus, pengajuan batal yang menggantung ditutup. |
 | Telat kembali | Alat tetap dihitung terpakai sampai hari ini, sehingga tidak bisa dipesan orang lain sebelum benar-benar kembali |
 | Ubah stok alat | Stok total dikurangi unit rusak/hilang tidak boleh lebih kecil dari puncak pesanan aktif 6 bulan ke depan |
 | Pembatalan menggantung | Jika booking yang diajukan batal keburu kedaluwarsa (belum dibayar), pengajuan otomatis ditutup tanpa refund |
 | Pembatalan | Hanya untuk status menunggu bayar/terkonfirmasi, sebelum tanggal ambil lewat; satu pengajuan menunggu per booking |
-| Saran refund | ≥3 hari sebelum ambil: 100% total; 1–2 hari: 50% sewa + deposit penuh; hari H: deposit saja; belum bayar: Rp0. Staff boleh mengubah nominal (maks. total). |
+| Saran refund | ≥3 hari sebelum ambil: 100% biaya sewa; 1–2 hari: 50%; hari H: Rp0; belum bayar: Rp0. Staff boleh mengubah nominal (maks. biaya sewa). |
 | Kerusakan | Biaya default: hilang = biaya ganti penuh, rusak = 50% biaya ganti (bisa diubah staff) |
 | Denda telat | Tarif sewa harian booking (sewa ÷ jumlah hari) × hari terlambat. Staff boleh mengubah atau membebaskan (isi 0). |
-| Deposit vs kerusakan | Biaya kerusakan + denda telat dipotong dari deposit; sisa deposit dikembalikan; kelebihannya = tagihan wajib bayar |
+| Tagihan setelah kembali | Biaya kerusakan/kehilangan + denda telat menjadi tagihan wajib penuh; KTP ditahan sampai lunas |
 | Wajib ganti | Selama tagihan penggantian belum lunas, akun/email tersebut tidak bisa membuat reservasi baru |
 | Unit ditarik | Unit rusak/hilang bisa ditarik dari stok (`out_of_service`); dikembalikan lewat edit alat setelah diperbaiki |
 
@@ -291,7 +291,6 @@ erDiagram
         string name
         string photo_path
         int daily_rate
-        int deposit
         int replacement_cost
         int total_stock
         int out_of_service
@@ -301,7 +300,6 @@ erDiagram
         bigint id PK
         string name
         int daily_rate
-        int deposit
         bool is_active
     }
     item_package {
@@ -320,12 +318,12 @@ erDiagram
         string status
         string payment_status
         int subtotal
-        int deposit
         int total
         int late_days
         int late_fee
+        timestamp id_card_received_at
+        timestamp id_card_returned_at
         int damage_total
-        int deposit_refund
         int replacement_due
         string replacement_status
     }
@@ -471,6 +469,10 @@ Tipografi: **Archivo** variabel, satu keluarga. Judul berbobot 650 dengan lebar 
 
 Cara kerja: setiap token warna memakai `light-dark()`, jadi seluruh komponen ikut berganti tanpa kelas khusus. Untuk browser lama, Lightning CSS (bawaan Tailwind 4) menambahkan polyfill otomatis, ditambah blok `@supports not` berbasis `prefers-color-scheme`. Hal khusus: QR kartu pengambilan selalu putih agar terbaca scanner, hasil cetak selalu terang, foto sedikit diredupkan dan ilustrasi alat dibalik warnanya saat gelap, grafik laporan membaca warna dari token dan digambar ulang saat tema berganti. Audit otomatis axe-core (kontras, label, nama tombol, alt gambar) lolos di 14 halaman utama pada kedua tema.
 
+**Status sebagai penanda jalur.** Status tidak memakai "pill" berwarna, melainkan penanda cat seperti di jalur pendakian, dan bentuknya ikut membedakan arti (tidak hanya warna): batang penuh = beres (terkonfirmasi, lunas), batang ganda = sedang berjalan (sedang disewa), batang garis tepi = menunggu tindakan, batang terputus = berhenti/bermasalah (dibatalkan, ditolak, rusak, hilang), titik = selesai/tidak aktif.
+
+**Tampilan HP.** Sebagian besar pelanggan memesan lewat HP, jadi setiap tabel (riwayat sewa, transaksi, alat, pengguna, dll.) otomatis berubah menjadi kartu bertumpuk berlabel saat ruangnya sempit, memakai *container query* (pedoman `responsive-table`). Audit otomatis di lebar 360 px dan 390 px, mode terang dan gelap, memastikan tidak ada elemen yang keluar dari panel di 36 halaman.
+
 **Foto.** Semua foto diambil dari Unsplash (Unsplash License: bebas dipakai, termasuk komersial, tanpa wajib atribusi), diunduh dari CDN resmi `images.unsplash.com` dalam format WebP dan disimpan di `public/images/foto`. Foto hero dimuat dengan `fetchpriority="high"`; foto lain di bawah layar memakai `loading="lazy"`.
 
 | Berkas | ID foto Unsplash | Dipakai di |
@@ -491,7 +493,7 @@ Cara kerja: setiap token warna memakai `light-dark()`, jadi seluruh komponen iku
 
 Staff tetap bisa mengunggah foto sendiri untuk alat dan sampul artikel lewat dashboard.
 
-**Pedoman web modern.** Pengerjaan UI mengikuti skill `modern-web-guidance` di `.agents/skills/` (pedoman `optimize-image-priority`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `typography`, `visual-effects`, `dark-mode`, `dark-mode-toggle`, dan `color`): prioritas gambar LCP, `<dialog>` native dengan fokus awal di aksi aman, pencegahan gulir halaman di balik dialog, tipografi cair, dan gradien di ruang warna OKLab dengan fallback.
+**Pedoman web modern.** Pengerjaan UI mengikuti skill `modern-web-guidance` di `.agents/skills/` (pedoman `optimize-image-priority`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `typography`, `visual-effects`, `dark-mode`, `dark-mode-toggle`, `color`, dan `responsive-table`): prioritas gambar LCP, `<dialog>` native dengan fokus awal di aksi aman, pencegahan gulir halaman di balik dialog, tipografi cair, dan gradien di ruang warna OKLab dengan fallback.
 
 Aksesibilitas dasar:
 
@@ -575,15 +577,15 @@ Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan 
 php artisan test
 ```
 
-Hasil terakhir: **44 tes, 269 assertion, semua lulus.**
+Hasil terakhir: **44 tes, 276 assertion, semua lulus.**
 
 | Berkas | Yang diuji |
 |---|---|
 | `StockAvailabilityTest` | Booking dalam stok; tolak melebihi stok; tanggal bertumpuk vs tidak; paket memakai stok komponen; unit rusak tidak bisa disewa; booking kedaluwarsa melepas stok; validasi input (tanggal lalu, HP, email, persetujuan, maks 14 hari, pilihan kosong) |
-| `BookingLifecycleTest` | Bayar sandbox; token salah ditolak; cek booking hanya dengan kontak cocok (format HP +62 diterima) dan menampilkan QR + checklist; pembatalan disetujui → cancelled + stok lepas + refund + log; pembatalan ditolak; user lain tidak bisa membatalkan; pengembalian dengan kehilangan → potong deposit + tagihan + unit ditarik + blokir reservasi baru sampai lunas; serah terima sebelum tanggal ditolak; snapshot baris paket |
+| `BookingLifecycleTest` | Bayar sandbox; token salah ditolak; cek booking hanya dengan kontak cocok (format HP +62 diterima) dan menampilkan QR + checklist; pembatalan disetujui → cancelled + stok lepas + refund + log; pembatalan ditolak; user lain tidak bisa membatalkan; serah terima ditolak tanpa konfirmasi KTP; pengembalian dengan kehilangan → tagihan penuh + KTP ditahan + unit ditarik + blokir reservasi baru sampai lunas, lalu lunas = KTP dikembalikan; serah terima sebelum tanggal ditolak; snapshot baris paket |
 | `AuthAndAccessTest` | Buka booking dari kode/scan QR (staff saja); login 3 akun demo; password salah; registrasi meng-hash password dan menautkan booking tamu; tamu dialihkan ke login; user 403 di dashboard; staff 403 di menu admin; admin membuat akun + log; admin tidak bisa menurunkan diri; akun nonaktif dikeluarkan |
-| `AuditFollowUpTest` | Upload, ganti, dan hapus foto alat; tolak berkas bukan gambar/terlalu kecil; denda telat 2 hari dipotong dari deposit dan bisa dibebaskan; alur lupa password (link, token salah ditolak, password berganti); mode demo menampilkan link dan mengunci akun demo |
-| `StockEdgeCaseTest` | Sewa telat kembali tetap menahan stok; booking tidak diambil menjadi no-show otomatis (deposit kembali, pembatalan menggantung ditutup); staff menandai no-show hanya sejak tanggal ambil; stok tidak bisa diturunkan di bawah pesanan aktif; pengajuan batal ditutup saat booking kedaluwarsa |
+| `AuditFollowUpTest` | Upload, ganti, dan hapus foto alat; tolak berkas bukan gambar/terlalu kecil; denda telat 2 hari menjadi tagihan penuh (KTP ditahan) dan bisa dibebaskan; alur lupa password (link, token salah ditolak, password berganti); mode demo menampilkan link dan mengunci akun demo |
+| `StockEdgeCaseTest` | Sewa telat kembali tetap menahan stok; booking tidak diambil menjadi no-show otomatis (pembatalan menggantung ditutup); staff menandai no-show hanya sejak tanggal ambil; stok tidak bisa diturunkan di bawah pesanan aktif; pengajuan batal ditutup saat booking kedaluwarsa |
 | `CatalogManagementTest` | Semua halaman publik 200; CRUD alat + validasi unit rusak ≤ stok; alat dalam paket tidak bisa dihapus; CRUD kategori + cegah duplikat & hapus kategori berisi; CRUD paket; CRUD artikel + HTML mentah dibuang |
 
 Uji manual tambahan: alur reservasi → bayar gagal → bayar sukses → kartu pengambilan di browser (Playwright), serta screenshot semua halaman dashboard di lebar 1366 px dan 390 px tanpa scroll horizontal.

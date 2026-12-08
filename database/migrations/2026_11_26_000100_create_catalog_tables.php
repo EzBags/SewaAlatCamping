@@ -27,7 +27,6 @@ return new class extends Migration
             $table->string('slug', 140)->unique();
             $table->text('description')->nullable();
             $table->unsignedInteger('daily_rate');          // tarif harian
-            $table->unsignedInteger('deposit')->default(0); // jaminan per unit
             $table->unsignedInteger('replacement_cost')->default(0); // biaya ganti jika hilang
             $table->unsignedInteger('total_stock');         // stok total milik toko
             $table->unsignedInteger('out_of_service')->default(0); // unit rusak/hilang, tidak bisa disewa
@@ -41,7 +40,6 @@ return new class extends Migration
             $table->string('slug', 140)->unique();
             $table->text('description')->nullable();
             $table->unsignedInteger('daily_rate');
-            $table->unsignedInteger('deposit')->default(0);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

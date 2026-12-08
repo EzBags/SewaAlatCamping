@@ -8,7 +8,6 @@
         <x-field name="description" label="Deskripsi" type="textarea" rows="3" :value="$package->description" />
         <div class="grid gap-4 sm:grid-cols-2">
             <x-field name="daily_rate" label="Tarif harian paket (Rp)" type="number" min="1000" step="500" :value="$package->daily_rate" required />
-            <x-field name="deposit" label="Deposit per paket (Rp)" type="number" min="0" step="500" :value="$package->deposit" required />
         </div>
 
         <fieldset>

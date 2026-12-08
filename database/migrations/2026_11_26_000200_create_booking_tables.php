@@ -30,14 +30,15 @@ return new class extends Migration
             $table->string('payment_ref', 40)->nullable();
             $table->timestamp('paid_at')->nullable();
             $table->unsignedInteger('subtotal');
-            $table->unsignedInteger('deposit');
-            $table->unsignedInteger('total');
+            $table->unsignedInteger('total'); // yang dibayar online (tanpa deposit: jaminannya KTP)
             $table->text('notes')->nullable();
             $table->timestamp('picked_up_at')->nullable();
             $table->timestamp('returned_at')->nullable();
+            // Jaminan: KTP asli dititipkan saat ambil, dikembalikan bila tidak ada tagihan / setelah lunas
+            $table->timestamp('id_card_received_at')->nullable();
+            $table->timestamp('id_card_returned_at')->nullable();
             // Penyelesaian kondisi alat saat pengembalian
             $table->unsignedInteger('damage_total')->default(0);
-            $table->unsignedInteger('deposit_refund')->nullable();
             $table->unsignedInteger('replacement_due')->default(0);
             $table->string('replacement_status', 10)->default('none'); // none | unpaid | paid
             $table->timestamps();
@@ -53,7 +54,6 @@ return new class extends Migration
             $table->string('name', 120); // snapshot nama saat booking dibuat
             $table->unsignedInteger('qty');
             $table->unsignedInteger('daily_rate');
-            $table->unsignedInteger('deposit');
             $table->unsignedInteger('line_total');
             $table->timestamps();
         });
@@ -65,7 +65,7 @@ return new class extends Migration
             $table->text('reason');
             $table->string('status', 10)->default('pending')->index(); // pending | approved | rejected
             $table->unsignedInteger('refund_amount')->default(0);
-            $table->text('staff_note')->nullable(); // catatan refund/deposit atau alasan penolakan
+            $table->text('staff_note')->nullable(); // catatan refund atau alasan penolakan
             $table->foreignId('handled_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('handled_at')->nullable();
             $table->timestamps();

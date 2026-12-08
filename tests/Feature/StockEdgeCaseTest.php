@@ -17,9 +17,9 @@ class StockEdgeCaseTest extends TestCase
             'contact_email' => 'uji@contoh.id', 'contact_phone' => '081200000000',
             'start_date' => today()->addDays($startOffset)->toDateString(), 'end_date' => today()->addDays($endOffset)->toDateString(),
             'days' => $endOffset - $startOffset + 1, 'status' => $status, 'payment_status' => $payment,
-            'subtotal' => 100000, 'deposit' => 50000, 'total' => 150000,
+            'subtotal' => 100000, 'total' => 100000,
         ]);
-        $booking->lines()->create(['item_id' => $item->id, 'name' => $item->name, 'qty' => $qty, 'daily_rate' => $item->daily_rate, 'deposit' => 0, 'line_total' => 0]);
+        $booking->lines()->create(['item_id' => $item->id, 'name' => $item->name, 'qty' => $qty, 'daily_rate' => $item->daily_rate, 'line_total' => 0]);
 
         return $booking;
     }
@@ -49,7 +49,7 @@ class StockEdgeCaseTest extends TestCase
 
         $booking->refresh();
         $this->assertSame(Booking::NO_SHOW, $booking->status);
-        $this->assertSame(50000, $booking->deposit_refund);
+        $this->assertNull($booking->id_card_received_at);
         $this->assertSame('rejected', $booking->cancellations()->first()->status);
     }
 

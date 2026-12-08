@@ -3,7 +3,7 @@
         <div class="grid gap-8 md:grid-cols-[1fr_minmax(0,24rem)] md:items-end">
             <div>
                 <h1 class="t-page">{{ $activeCategory ? $activeCategory->name : 'Katalog alat' }}</h1>
-                <p class="mt-4 max-w-2xl text-lg text-pine-soft">{{ $activeCategory?->description ?? 'Tarif dihitung per hari, termasuk hari ambil dan hari kembali. Deposit dikembalikan utuh setelah alat dicek dalam kondisi baik.' }}</p>
+                <p class="mt-4 max-w-2xl text-lg text-pine-soft">{{ $activeCategory?->description ?? 'Tarif dihitung per hari, termasuk hari ambil dan hari kembali. Tanpa deposit: cukup titipkan KTP asli saat mengambil alat.' }}</p>
             </div>
             <img src="{{ $activeCategory ? $activeCategory->photoUrl() : asset('images/foto/kabut-tenda.webp') }}" alt="" width="900" height="600" class="photo aspect-[3/2] w-full">
         </div>
@@ -24,7 +24,7 @@
                         <p class="text-sm font-bold text-moss">{{ $item->category->name }}</p>
                         <h2 class="mt-0.5 text-3xl">{{ $item->name }}</h2>
                         <p class="mt-2 max-w-2xl text-pine-soft">{{ $item->description }}</p>
-                        <p class="mt-2 text-sm text-muted">Deposit {{ rupiah($item->deposit) }} per unit. Biaya ganti bila hilang {{ rupiah($item->replacement_cost) }}.</p>
+                        <p class="mt-2 text-sm text-muted">Biaya ganti bila hilang {{ rupiah($item->replacement_cost) }}.</p>
                     </div>
                     <div class="flex items-center justify-between gap-6 sm:flex-col sm:items-end">
                         <p><span class="tabular font-display text-3xl font-semibold">{{ rupiah($item->daily_rate) }}</span> <span class="text-muted">/hari</span></p>
@@ -42,7 +42,7 @@
                 @foreach ($packages as $package)
                     <article class="panel flex flex-col p-6">
                         <h3 class="text-3xl">{{ $package->name }}</h3>
-                        <p class="mt-2"><span class="tabular text-2xl font-bold">{{ rupiah($package->daily_rate) }}</span> <span class="text-muted">/hari, deposit {{ rupiah($package->deposit) }}</span></p>
+                        <p class="mt-2"><span class="tabular text-2xl font-bold">{{ rupiah($package->daily_rate) }}</span> <span class="text-muted">/hari</span></p>
                         <ul class="mt-4 flex-1 space-y-1 text-[0.98rem]">
                             @foreach ($package->items as $item)
                                 <li>{{ $item->pivot->qty }}× {{ $item->name }}</li>

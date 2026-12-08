@@ -21,7 +21,7 @@
                     @endforeach
                 </ul>
                 <dl class="mt-4 space-y-1 border-t border-line pt-3">
-                    <div class="flex justify-between"><dt>Deposit</dt><dd class="tabular">{{ rupiah($booking->deposit) }}</dd></div>
+                    <div class="flex justify-between"><dt>Jaminan</dt><dd>KTP asli{{ $booking->holdsIdCard() ? ' (sedang dititipkan)' : '' }}</dd></div>
                     <div class="flex justify-between font-bold"><dt>Total</dt><dd class="tabular">{{ rupiah($booking->total) }}</dd></div>
                     <div class="flex justify-between text-sm text-muted"><dt>Pembayaran</dt><dd>{{ $booking->payment_status === 'paid' ? 'Lunas' : ($booking->payment_status === 'refunded' ? 'Direfund' : 'Belum dibayar') }}{{ $booking->payment_method ? ', '.$booking->payment_method : '' }}</dd></div>
                 </dl>
@@ -40,7 +40,7 @@
                 @if ($booking->status !== 'returned')
                     <p class="mt-2 text-muted">Kondisi alat diperiksa saat pengembalian.</p>
                 @elseif ($booking->damageReports->isEmpty() && $booking->late_fee === 0)
-                    <p class="mt-2">Semua alat kembali tepat waktu dalam kondisi baik. Deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
+                    <p class="mt-2">Semua alat kembali tepat waktu dalam kondisi baik. KTP jaminan sudah dikembalikan.</p>
                 @else
                     <ul class="mt-3 space-y-3">
                         @if ($booking->late_days > 0)
@@ -58,18 +58,18 @@
                         @endforeach
                     </ul>
                     <dl class="mt-3 space-y-1">
-                        <div class="flex justify-between"><dt>Total kerusakan, kehilangan, dan denda</dt><dd class="tabular">{{ rupiah($booking->totalCharges()) }}</dd></div>
-                        <div class="flex justify-between"><dt>Dipotong dari deposit</dt><dd class="tabular">{{ rupiah(min($booking->deposit, $booking->totalCharges())) }}</dd></div>
-                        <div class="flex justify-between"><dt>Deposit kembali</dt><dd class="tabular">{{ rupiah($booking->deposit_refund) }}</dd></div>
-                        <div class="flex justify-between text-lg font-bold"><dt>Wajib diganti</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
+                        <div class="flex justify-between gap-3 text-lg font-bold"><dt>Wajib dibayar</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
                     </dl>
+                    @if ($booking->holdsIdCard())
+                        <p class="mt-2 text-sm text-pine-soft">KTP jaminan ditahan di basecamp sampai tagihan lunas.</p>
+                    @endif
                     @if ($booking->replacement_status === 'unpaid')
                         <form method="post" action="{{ route('account.booking.replacement', $booking->code) }}" class="mt-4" data-confirm="Bayar tagihan {{ rupiah($booking->replacement_due) }} lewat sandbox?">
                             @csrf
-                            <button class="btn btn-primary w-full">Bayar penggantian {{ rupiah($booking->replacement_due) }} (sandbox)</button>
+                            <button class="btn btn-primary w-full">Bayar tagihan {{ rupiah($booking->replacement_due) }} (sandbox)</button>
                         </form>
                     @elseif ($booking->replacement_status === 'paid')
-                        <p class="mt-3"><x-status value="paid" label="Penggantian lunas" /></p>
+                        <p class="mt-3"><x-status value="paid" label="Tagihan lunas, KTP dikembalikan" /></p>
                     @endif
                 @endif
             </div>
@@ -93,7 +93,7 @@
             @if ($booking->canRequestCancellation())
                 <form method="post" action="{{ route('account.booking.cancel', $booking->code) }}" class="panel mt-4 space-y-4 p-6">
                     @csrf
-                    <p class="text-pine-soft">Kebijakan refund: batal ≥3 hari sebelum tanggal ambil kembali 100%; 1–2 hari sebelumnya 50% biaya sewa + deposit penuh; di hari H hanya deposit. Staff akan meninjau pengajuanmu.</p>
+                    <p class="text-pine-soft">Kebijakan refund: batal ≥3 hari sebelum tanggal ambil kembali 100% biaya sewa; 1–2 hari sebelumnya 50%; di hari H tidak ada refund. Staff akan meninjau pengajuanmu.</p>
                     <x-field name="reason" label="Alasan pembatalan" type="textarea" rows="3" required hint="Minimal 10 karakter." />
                     <button class="btn btn-danger">Ajukan pembatalan</button>
                 </form>

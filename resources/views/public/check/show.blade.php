@@ -2,6 +2,7 @@
     use App\Models\Booking;
     $ready = in_array($booking->status, [Booking::CONFIRMED, Booking::PICKED_UP], true);
     $checks = [
+        'KTP asli diserahkan ke staff sebagai jaminan',
         'Jumlah setiap alat sesuai daftar di samping',
         'Tenda: frame, pasak, tali, dan flysheet lengkap; tidak sobek',
         'Sleeping bag dan matras bersih, ritsleting berfungsi',
@@ -42,12 +43,12 @@
                         <div><dt class="text-sm text-muted">Ambil</dt><dd class="text-lg font-semibold">{{ tanggal($booking->start_date, 'D, j M Y') }}</dd></div>
                         <div><dt class="text-sm text-muted">Kembali</dt><dd class="text-lg font-semibold">{{ tanggal($booking->end_date, 'D, j M Y') }}</dd></div>
                         <div><dt class="text-sm text-muted">Atas nama</dt><dd class="text-lg font-semibold">{{ $booking->contact_name }}</dd></div>
-                        <div><dt class="text-sm text-muted">Deposit ditahan</dt><dd class="tabular text-lg font-semibold">{{ rupiah($booking->deposit) }}</dd></div>
+                        <div><dt class="text-sm text-muted">Jaminan</dt><dd class="text-lg font-semibold">KTP asli pemesan</dd></div>
                     </dl>
 
                     <div class="mt-8 flex items-center gap-5">
                         <div class="rounded-2xl border border-line bg-white p-2 [&_svg]:h-36 [&_svg]:w-36" role="img" aria-label="QR kode booking {{ $booking->code }}">{!! $qr !!}</div>
-                        <p class="text-sm text-muted">QR dummy berisi kode booking.<br>Basecamp: Jl. Kaliurang Km 12,5.<br>Datang sesuai tanggal ambil, pukul 06.00–21.00.</p>
+                        <p class="text-sm text-muted">QR dummy berisi kode booking.<br>Basecamp: Jl. Kaliurang Km 12,5.<br>Bawa KTP asli sebagai jaminan.</p>
                     </div>
                 </div>
 
@@ -80,8 +81,8 @@
                     <h2 class="text-3xl">Saat mengembalikan</h2>
                     <ul class="mt-3 list-disc space-y-2 pl-5 text-pine-soft">
                         <li>Kembalikan paling lambat {{ tanggal($booking->end_date, 'j F Y') }} pukul 21.00.</li>
-                        <li>Alat dicek bersama. Deposit {{ rupiah($booking->deposit) }} kembali utuh bila semua baik.</li>
-                        <li>Kerusakan atau kehilangan dipotong dari deposit. Bila biayanya lebih besar, sisanya wajib dibayar sebagai penggantian.</li>
+                        <li>Alat dicek bersama. Bila semua baik dan tepat waktu, KTP langsung dikembalikan.</li>
+                        <li>Kerusakan, kehilangan, atau keterlambatan menjadi tagihan yang wajib dibayar. KTP dikembalikan setelah tagihan lunas.</li>
                         <li>Perlu batal? Ajukan dari <a class="link" href="{{ route('account.index') }}">halaman akun</a> sebelum tanggal ambil.</li>
                     </ul>
                 </div>
@@ -100,9 +101,9 @@
                         @break
                     @case(Booking::RETURNED)
                         <h2 class="text-3xl">Sewa selesai</h2>
-                        <p class="mt-2">Alat dikembalikan pada {{ tanggal($booking->returned_at, 'j F Y, H.i') }}. Deposit kembali {{ rupiah($booking->deposit_refund) }}.</p>
+                        <p class="mt-2">Alat dikembalikan pada {{ tanggal($booking->returned_at, 'j F Y, H.i') }}.@if (! $booking->holdsIdCard()) KTP jaminan sudah dikembalikan.@endif</p>
                         @if ($booking->replacement_status === 'unpaid')
-                            <p class="mt-2 font-bold text-blaze-ink">Ada tagihan penggantian alat {{ rupiah($booking->replacement_due) }} yang wajib dibayar. Masuk ke akun untuk melunasinya.</p>
+                            <p class="mt-2 font-bold text-blaze-ink">Ada tagihan {{ rupiah($booking->replacement_due) }} yang wajib dibayar; KTP jaminan ditahan sampai lunas. Masuk ke akun untuk melunasinya.</p>
                         @endif
                         @break
                     @case(Booking::CANCELLED)
@@ -111,7 +112,7 @@
                         @break
                     @case(Booking::NO_SHOW)
                         <h2 class="text-3xl">Alat tidak diambil</h2>
-                        <p class="mt-2">Sampai tanggal sewa berakhir alat tidak diambil, jadi stok dilepas. Biaya sewa hangus dan deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
+                        <p class="mt-2">Sampai tanggal sewa berakhir alat tidak diambil, jadi stok dilepas. Biaya sewa hangus.</p>
                         @break
                     @default
                         <h2 class="text-3xl">Reservasi kedaluwarsa</h2>

@@ -22,7 +22,6 @@ class ItemRequest extends FormRequest
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
             'daily_rate' => ['required', 'integer', 'min:1000', 'max:10000000'],
-            'deposit' => ['required', 'integer', 'min:0', 'max:10000000'],
             'replacement_cost' => ['required', 'integer', 'min:0', 'max:50000000'],
             'total_stock' => ['required', 'integer', 'min:0', 'max:1000'],
             'out_of_service' => ['required', 'integer', 'min:0', 'lte:total_stock'],

@@ -24,7 +24,7 @@ class CatalogManagementTest extends TestCase
     {
         $category = Category::first();
         $this->actingAs($this->staff)->post(route('dashboard.items.store'), [
-            'category_id' => $category->id, 'name' => 'Kompor Lapangan', 'daily_rate' => 20000, 'deposit' => 30000,
+            'category_id' => $category->id, 'name' => 'Kompor Lapangan', 'daily_rate' => 20000,
             'replacement_cost' => 400000, 'total_stock' => 5, 'out_of_service' => 0, 'is_active' => '1',
         ])->assertRedirect(route('dashboard.items.index'));
 
@@ -32,12 +32,12 @@ class CatalogManagementTest extends TestCase
         $this->assertSame('kompor-lapangan', $item->slug);
 
         $this->actingAs($this->staff)->put(route('dashboard.items.update', $item), [
-            'category_id' => $category->id, 'name' => 'Kompor Lapangan', 'daily_rate' => 22000, 'deposit' => 30000,
+            'category_id' => $category->id, 'name' => 'Kompor Lapangan', 'daily_rate' => 22000,
             'replacement_cost' => 400000, 'total_stock' => 6, 'out_of_service' => 7, 'is_active' => '1',
         ])->assertSessionHasErrors('out_of_service');
 
         $this->actingAs($this->staff)->put(route('dashboard.items.update', $item), [
-            'category_id' => $category->id, 'name' => 'Kompor Lapangan', 'daily_rate' => 22000, 'deposit' => 30000,
+            'category_id' => $category->id, 'name' => 'Kompor Lapangan', 'daily_rate' => 22000,
             'replacement_cost' => 400000, 'total_stock' => 6, 'out_of_service' => 1, 'is_active' => '1',
         ])->assertSessionHasNoErrors();
         $this->assertSame(22000, $item->refresh()->daily_rate);
@@ -71,12 +71,12 @@ class CatalogManagementTest extends TestCase
     {
         $tent = Item::where('slug', 'tenda-dome-2-orang')->first();
         $this->actingAs($this->staff)->post(route('dashboard.packages.store'), [
-            'name' => 'Paket Solo', 'daily_rate' => 50000, 'deposit' => 50000, 'is_active' => '1', 'components' => [$tent->id => 1],
+            'name' => 'Paket Solo', 'daily_rate' => 50000, 'is_active' => '1', 'components' => [$tent->id => 1],
         ])->assertRedirect(route('dashboard.packages.index'));
         $this->assertDatabaseHas('packages', ['slug' => 'paket-solo']);
 
         $this->actingAs($this->staff)->post(route('dashboard.packages.store'), [
-            'name' => 'Paket Kosong', 'daily_rate' => 50000, 'deposit' => 0, 'components' => [$tent->id => 0],
+            'name' => 'Paket Kosong', 'daily_rate' => 50000, 'components' => [$tent->id => 0],
         ])->assertSessionHasErrors('components');
     }
 

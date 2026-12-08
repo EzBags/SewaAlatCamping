@@ -12,8 +12,8 @@
         'start' => old('start_date', $start),
         'end' => old('end_date', $end),
         'qty' => $initialQty,
-        'items' => $allItems->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'rate' => $i->daily_rate, 'deposit' => $i->deposit])->values(),
-        'packages' => $packages->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'rate' => $p->daily_rate, 'deposit' => $p->deposit, 'parts' => $p->items->pluck('pivot.qty', 'id')])->values(),
+        'items' => $allItems->map(fn ($i) => ['id' => $i->id, 'name' => $i->name, 'rate' => $i->daily_rate])->values(),
+        'packages' => $packages->map(fn ($p) => ['id' => $p->id, 'name' => $p->name, 'rate' => $p->daily_rate, 'parts' => $p->items->pluck('pivot.qty', 'id')])->values(),
     ];
 @endphp
 
@@ -63,7 +63,7 @@
                         <h2 class="mt-8 text-2xl">{{ $category->name }}</h2>
                         <ul class="mt-2 divide-y divide-line border-y border-line">
                             @foreach ($category->items as $item)
-                                @include('public.partials.qty-row', ['key' => 'i'.$item->id, 'field' => 'items['.$item->id.']', 'name' => $item->name, 'rate' => $item->daily_rate, 'note' => 'Deposit '.rupiah($item->deposit).' per unit', 'photo' => $item->photoUrl()])
+                                @include('public.partials.qty-row', ['key' => 'i'.$item->id, 'field' => 'items['.$item->id.']', 'name' => $item->name, 'rate' => $item->daily_rate, 'note' => 'Biaya ganti bila hilang '.rupiah($item->replacement_cost), 'photo' => $item->photoUrl()])
                             @endforeach
                         </ul>
                     @endforeach
@@ -94,9 +94,8 @@
                 </ul>
 
                 <dl class="mt-4 space-y-1 border-t border-line pt-4">
-                    <div class="flex justify-between"><dt>Sewa</dt><dd class="tabular" x-text="rupiah(subtotal)"></dd></div>
-                    <div class="flex justify-between"><dt>Deposit (kembali)</dt><dd class="tabular" x-text="rupiah(deposit)"></dd></div>
-                    <div class="flex justify-between border-t border-line pt-2 text-xl font-bold"><dt>Total bayar</dt><dd class="tabular" x-text="rupiah(subtotal + deposit)"></dd></div>
+                    <div class="flex justify-between text-xl font-bold"><dt>Total bayar</dt><dd class="tabular" x-text="rupiah(subtotal)"></dd></div>
+                    <div class="flex justify-between gap-3 text-sm text-muted"><dt>Jaminan</dt><dd class="text-right">KTP asli, dititipkan saat ambil</dd></div>
                 </dl>
 
                 <div x-show="shortages.length" x-cloak role="alert" class="mt-4 rounded-md border border-blaze-ink/40 bg-blaze-soft p-3 text-sm">
@@ -106,7 +105,7 @@
 
                 <label class="mt-5 flex items-start gap-3 text-sm">
                     <input type="checkbox" name="agree" value="1" class="mt-0.5 h-5 w-5 shrink-0 accent-pine" @checked(old('agree')) required>
-                    <span>Saya setuju membayar deposit dan mengganti alat yang rusak atau hilang sesuai hasil pemeriksaan saat pengembalian.</span>
+                    <span>Saya bersedia menitipkan KTP asli sebagai jaminan saat mengambil alat, dan mengganti alat yang rusak atau hilang sesuai hasil pemeriksaan saat pengembalian.</span>
                 </label>
                 @error('agree') <p class="field-error">{{ $message }}</p> @enderror
 
@@ -119,7 +118,7 @@
                 <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
                     <p class="leading-tight" aria-live="polite">
                         <span class="text-sm text-muted"><span x-text="lines.length"></span> pilihan, <span x-text="days"></span> hari</span><br>
-                        <span class="tabular text-lg font-bold" x-text="rupiah(subtotal + deposit)"></span>
+                        <span class="tabular text-lg font-bold" x-text="rupiah(subtotal)"></span>
                         <span x-show="shortages.length" class="block text-sm font-bold text-blaze-ink">Stok tidak cukup</span>
                     </p>
                     <a href="#panel-ringkasan" class="btn btn-primary">Lihat ringkasan</a>

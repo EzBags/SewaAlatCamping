@@ -33,9 +33,8 @@
             </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2">
             <x-field name="daily_rate" label="Tarif harian (Rp)" type="number" min="1000" step="500" :value="$item->daily_rate" required />
-            <x-field name="deposit" label="Deposit per unit (Rp)" type="number" min="0" step="500" :value="$item->deposit" required />
             <x-field name="replacement_cost" label="Biaya ganti bila hilang (Rp)" type="number" min="0" step="1000" :value="$item->replacement_cost" required />
         </div>
         <div class="grid gap-4 sm:grid-cols-2">

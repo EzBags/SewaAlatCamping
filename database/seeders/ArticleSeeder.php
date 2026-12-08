@@ -143,7 +143,7 @@ Sleeping bag bekerja dengan menjebak udara hangat di antara serat isiannya. Saat
 
 ## Kalau terjadi kerusakan
 
-Kami memeriksa kondisi setiap alat saat dikembalikan. Kerusakan ringan dipotong dari deposit; jika biaya perbaikan lebih besar dari deposit, sisanya akan muncul sebagai tagihan penggantian di halaman akunmu. Laporkan kerusakan sejak awal, karena kejujuran selalu kami hargai dalam penentuan biaya.
+Kami memeriksa kondisi setiap alat saat dikembalikan bersamamu. Biaya perbaikan atau penggantian alat yang rusak akan muncul sebagai tagihan di halaman akunmu, dan KTP yang kamu titipkan sebagai jaminan dikembalikan setelah tagihan lunas. Laporkan kerusakan sejak awal, karena kejujuran selalu kami hargai dalam penentuan biaya.
 MD,
             ],
         ];

@@ -15,7 +15,7 @@
         @if ($replacements->isNotEmpty())
             <section class="mt-8 rounded-lg border-2 border-blaze-ink/50 bg-blaze-soft p-6" aria-labelledby="tagihan">
                 <h2 id="tagihan" class="text-3xl">Tagihan penggantian alat</h2>
-                <p class="mt-2 max-w-2xl">Ada alat yang kembali dalam kondisi rusak atau hilang dan biayanya melebihi deposit. Penggantian ini wajib dilunasi. Selama belum lunas, reservasi baru dengan akun atau email ini tidak bisa dibuat.</p>
+                <p class="mt-2 max-w-2xl">Ada biaya alat rusak/hilang atau denda keterlambatan yang wajib dilunasi. KTP jaminan ditahan di basecamp sampai lunas. Selama belum lunas, reservasi baru dengan akun atau email ini tidak bisa dibuat.</p>
                 <ul class="mt-4 space-y-2">
                     @foreach ($replacements as $booking)
                         <li class="flex flex-wrap items-center justify-between gap-3 rounded-md bg-paper px-4 py-3">
@@ -38,23 +38,25 @@
                     <a href="{{ route('catalog') }}" class="btn btn-dark mt-4">Lihat katalog</a>
                 </div>
             @else
-                <div class="panel mt-6 overflow-x-auto">
+                <div class="panel mt-6 table-wrap" tabindex="0" role="region" aria-label="Riwayat sewa">
                     <table class="table min-w-[720px]">
                         <thead><tr><th scope="col">Kode</th><th scope="col">Tanggal</th><th scope="col">Isi</th><th scope="col" class="text-right">Total</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
                         <tbody>
                             @foreach ($bookings as $booking)
                                 <tr>
-                                    <td class="tabular font-bold">{{ $booking->code }}</td>
-                                    <td class="whitespace-nowrap">{{ tanggal($booking->start_date, 'j M') }} – {{ tanggal($booking->end_date, 'j M Y') }}</td>
-                                    <td class="max-w-64 text-sm">{{ $booking->lines->map(fn ($l) => $l->qty.'× '.$l->name)->join(', ') }}</td>
-                                    <td class="tabular text-right">{{ rupiah($booking->total) }}</td>
-                                    <td class="space-y-1">
-                                        <x-status :booking="$booking" />
-                                        @if ($booking->latestCancellation)
-                                            <div><x-status :cancellation="$booking->latestCancellation" /></div>
-                                        @endif
+                                    <td data-label="Kode" class="tabular font-bold">{{ $booking->code }}</td>
+                                    <td data-label="Tanggal" class="whitespace-nowrap">{{ tanggal($booking->start_date, 'j M') }} – {{ tanggal($booking->end_date, 'j M Y') }}</td>
+                                    <td data-label="Isi" class="max-w-64 text-sm">{{ $booking->lines->map(fn ($l) => $l->qty.'× '.$l->name)->join(', ') }}</td>
+                                    <td data-label="Total" class="tabular text-right">{{ rupiah($booking->total) }}</td>
+                                    <td data-label="Status">
+                                        <span class="status-stack">
+                                            <x-status :booking="$booking" />
+                                            @if ($booking->latestCancellation)
+                                                <x-status :cancellation="$booking->latestCancellation" />
+                                            @endif
+                                        </span>
                                     </td>
-                                    <td><a href="{{ route('account.booking', $booking->code) }}" class="link">Detail</a></td>
+                                    <td data-label=""><a href="{{ route('account.booking', $booking->code) }}" class="link">Detail</a></td>
                                 </tr>
                             @endforeach
                         </tbody>

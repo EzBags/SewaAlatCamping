@@ -39,7 +39,7 @@ class CancellationController extends Controller
             'refund_amount' => ['nullable', 'required_if:decision,approve', 'integer', 'min:0'],
             'staff_note' => ['required', 'string', 'min:5', 'max:1000'],
         ], [
-            'staff_note.required' => 'Tulis catatan refund/deposit atau alasan penolakan.',
+            'staff_note.required' => 'Tulis catatan refund atau alasan penolakan.',
         ], ['refund_amount' => 'nominal refund', 'staff_note' => 'catatan']);
 
         if ($data['decision'] === 'approve') {

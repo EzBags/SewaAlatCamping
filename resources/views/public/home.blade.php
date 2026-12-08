@@ -13,7 +13,7 @@
                 <span class="h-2 w-2 rounded-full bg-blaze" aria-hidden="true"></span> Basecamp Kaliurang, buka 06.00–21.00
             </p>
             <h1 id="hero-judul" class="t-hero mt-5 max-w-3xl">Alatnya sudah dicek. Kamu tinggal naik.</h1>
-            <p class="mt-5 max-w-xl text-lg text-pine-soft">Sewa tenda, sleeping bag, dan alat masak per hari. Cek stok sesuai tanggalmu, bayar online, lalu ambil di basecamp.</p>
+            <p class="mt-5 max-w-xl text-lg text-pine-soft">Sewa tenda, sleeping bag, dan alat masak per hari. Cek stok sesuai tanggalmu, bayar sewa online tanpa deposit, lalu ambil di basecamp dengan jaminan KTP.</p>
         </div>
 
         <div class="mx-auto max-w-6xl px-4 pb-6 pt-48 sm:px-6 md:pt-64">
@@ -105,14 +105,14 @@
                         $steps = [
                             ['Pilih alat dan tanggal', 'Pilih alat satuan atau paket, tanggal ambil dan kembali. Stok dicek untuk setiap hari di rentang itu.'],
                             ['Bayar dalam 60 menit', 'Selesaikan pembayaran (sandbox) agar stok terkunci. Lewat 60 menit, reservasi otomatis kedaluwarsa.'],
-                            ['Ambil di basecamp', 'Tunjukkan kartu pengambilan dari menu Cek booking. Staff mencocokkan alat bersamamu sesuai checklist.'],
-                            ['Kembalikan dan cek kondisi', 'Alat dicek bersama. Deposit kembali utuh bila semua baik dan tepat waktu.'],
+                            ['Ambil di basecamp', 'Tunjukkan kartu pengambilan dan titipkan KTP asli sebagai jaminan. Staff mencocokkan alat bersamamu sesuai checklist.'],
+                            ['Kembalikan dan cek kondisi', 'Alat dicek bersama. KTP langsung dikembalikan bila semua baik dan tepat waktu.'],
                         ];
                     @endphp
-                    <ol class="relative mt-8 space-y-7 border-l-2 border-dashed border-sage pl-8">
+                    <ol class="relative mt-8 space-y-7 before:absolute before:bottom-3 before:left-[1.05rem] before:top-3 before:border-l-2 before:border-dashed before:border-sage">
                         @foreach ($steps as $i => [$title, $body])
-                            <li class="relative">
-                                <span class="absolute -left-[3.05rem] top-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-moss bg-paper font-semibold text-moss" aria-hidden="true">{{ $i + 1 }}</span>
+                            <li class="relative pl-14">
+                                <span class="absolute left-0 top-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-moss bg-paper font-semibold text-moss" aria-hidden="true">{{ $i + 1 }}</span>
                                 <h3 class="text-xl"><span class="sr-only">Pos {{ $i + 1 }}: </span>{{ $title }}</h3>
                                 <p class="mt-1 text-pine-soft">{{ $body }}</p>
                             </li>

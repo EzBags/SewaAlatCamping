@@ -23,7 +23,7 @@ class PackageController extends Controller
 
     public function create(): View
     {
-        return view('dashboard.packages.form', ['package' => new Package(['is_active' => true, 'deposit' => 0]), 'items' => Item::orderBy('name')->get(), 'selected' => []]);
+        return view('dashboard.packages.form', ['package' => new Package(['is_active' => true]), 'items' => Item::orderBy('name')->get(), 'selected' => []]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -83,7 +83,6 @@ class PackageController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
             'daily_rate' => ['required', 'integer', 'min:1000', 'max:10000000'],
-            'deposit' => ['required', 'integer', 'min:0', 'max:10000000'],
             'components' => ['required', 'array'],
             'components.*' => ['nullable', 'integer', 'min:0', 'max:20'],
         ], [], ['name' => 'nama paket', 'daily_rate' => 'tarif harian', 'components' => 'isi paket']);
@@ -100,7 +99,7 @@ class PackageController extends Controller
             throw ValidationException::withMessages(['components' => 'Isi paket minimal satu alat.']);
         }
 
-        $base = collect($data)->only(['name', 'description', 'daily_rate', 'deposit'])->all();
+        $base = collect($data)->only(['name', 'description', 'daily_rate'])->all();
 
         return [$base + ['is_active' => $request->boolean('is_active')], $components];
     }

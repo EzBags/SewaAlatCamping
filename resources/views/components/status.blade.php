@@ -1,4 +1,12 @@
-{{-- Lencana status: warna + teks (tidak bergantung warna saja). --}}
+{{--
+    Status bergaya penanda jalur pendakian (cat di pohon/batu), bukan pill.
+    Bentuk penanda membedakan status selain warna (WCAG 1.4.1):
+      solid   = beres/aman          (terkonfirmasi, lunas, disetujui, aktif)
+      double  = sedang berjalan     (sedang disewa)
+      outline = menunggu tindakan   (menunggu bayar/keputusan, tagihan)
+      broken  = berhenti/bermasalah (dibatalkan, ditolak, rusak, hilang)
+      dot     = selesai/tidak aktif (selesai, kedaluwarsa, tidak diambil)
+--}}
 @props(['booking' => null, 'cancellation' => null, 'value' => null, 'label' => null])
 @php
     if ($booking) {
@@ -8,14 +16,14 @@
         $value = 'c_'.$cancellation->status;
         $label = 'Pembatalan '.strtolower($cancellation->statusLabel());
     }
-    $tone = match ($value) {
-        'confirmed', 'c_approved', 'paid', 'active' => 'bg-moss-soft text-moss border-moss/30',
-        'picked_up' => 'bg-dusk-soft text-dusk border-dusk/30',
-        'pending_payment', 'c_pending', 'unpaid' => 'bg-amber-soft text-amber border-amber/30',
-        'cancelled', 'c_rejected', 'rusak', 'hilang' => 'bg-blaze-soft text-blaze-ink border-blaze-ink/30',
-        default => 'bg-mist text-muted border-line',
+    [$tone, $shape] = match ($value) {
+        'confirmed', 'c_approved', 'paid', 'active' => ['text-moss', 'solid'],
+        'picked_up' => ['text-dusk', 'double'],
+        'pending_payment', 'c_pending', 'unpaid' => ['text-amber', 'outline'],
+        'cancelled', 'c_rejected', 'rusak', 'hilang' => ['text-blaze-ink', 'broken'],
+        default => ['text-muted', 'dot'],
     };
 @endphp
-<span {{ $attributes->merge(['class' => "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-sm font-bold $tone"]) }}>
-    <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>{{ $label ?? $slot }}
+<span {{ $attributes->merge(['class' => "status $tone"]) }}>
+    <span class="blaze blaze--{{ $shape }}" aria-hidden="true"></span><span>{{ $label ?? $slot }}</span>
 </span>

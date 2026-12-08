@@ -67,9 +67,9 @@ class AuditFollowUpTest extends TestCase
             $booking = Booking::create([
                 'code' => 'BW-L'.random_int(10000, 99999), 'access_token' => 't', 'contact_name' => 'Uji', 'contact_email' => 'telat@contoh.id',
                 'contact_phone' => '081200000000', 'start_date' => today()->subDays(5)->toDateString(), 'end_date' => today()->subDays(2)->toDateString(),
-                'days' => 4, 'status' => Booking::PICKED_UP, 'payment_status' => 'paid', 'subtotal' => 140000, 'deposit' => 50000, 'total' => 190000,
+                'days' => 4, 'status' => Booking::PICKED_UP, 'payment_status' => 'paid', 'subtotal' => 140000, 'total' => 140000, 'id_card_received_at' => now()->subDays(5),
             ]);
-            $booking->lines()->create(['item_id' => $tent->id, 'name' => $tent->name, 'qty' => 1, 'daily_rate' => 35000, 'deposit' => 50000, 'line_total' => 140000]);
+            $booking->lines()->create(['item_id' => $tent->id, 'name' => $tent->name, 'qty' => 1, 'daily_rate' => 35000, 'line_total' => 140000]);
 
             return $booking;
         };
@@ -81,14 +81,16 @@ class AuditFollowUpTest extends TestCase
         $late->refresh();
         $this->assertSame(2, $late->late_days);
         $this->assertSame(70000, $late->late_fee);          // 2 hari x Rp35.000
-        $this->assertSame(0, $late->deposit_refund);        // deposit Rp50.000 habis
-        $this->assertSame(20000, $late->replacement_due);   // sisa wajib bayar
+        $this->assertSame(70000, $late->replacement_due);   // tanpa deposit: denda penuh jadi tagihan
         $this->assertSame('unpaid', $late->replacement_status);
+        $this->assertTrue($late->holdsIdCard());
 
         $waived = $make();
         $this->actingAs($this->staff)->post(route('dashboard.bookings.return', $waived->code), ['conditions' => $ok, 'late_fee' => 0])->assertSessionHasNoErrors();
         $this->assertSame(0, $waived->refresh()->late_fee);
-        $this->assertSame(50000, $waived->deposit_refund);
+        $this->assertSame(0, $waived->replacement_due);
+        $this->assertSame('none', $waived->replacement_status);
+        $this->assertFalse($waived->holdsIdCard());
     }
 
     public function test_password_reset_flow_sends_link_and_changes_password(): void

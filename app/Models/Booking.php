@@ -44,8 +44,8 @@ class Booking extends Model
     protected $fillable = [
         'code', 'access_token', 'user_id', 'contact_name', 'contact_email', 'contact_phone',
         'start_date', 'end_date', 'days', 'status', 'payment_status', 'payment_method',
-        'payment_ref', 'paid_at', 'subtotal', 'deposit', 'total', 'notes', 'picked_up_at',
-        'returned_at', 'late_days', 'late_fee', 'damage_total', 'deposit_refund', 'replacement_due', 'replacement_status',
+        'payment_ref', 'paid_at', 'subtotal', 'total', 'notes', 'picked_up_at',
+        'returned_at', 'id_card_received_at', 'id_card_returned_at', 'late_days', 'late_fee', 'damage_total', 'replacement_due', 'replacement_status',
     ];
 
     protected $hidden = ['access_token'];
@@ -60,12 +60,12 @@ class Booking extends Model
             'returned_at' => 'datetime',
             'days' => 'integer',
             'subtotal' => 'integer',
-            'deposit' => 'integer',
             'total' => 'integer',
             'late_days' => 'integer',
             'late_fee' => 'integer',
             'damage_total' => 'integer',
-            'deposit_refund' => 'integer',
+            'id_card_received_at' => 'datetime',
+            'id_card_returned_at' => 'datetime',
             'replacement_due' => 'integer',
         ];
     }
@@ -144,19 +144,22 @@ class Booking extends Model
         return $this->lateDays() * (int) round($this->subtotal / max(1, $this->days));
     }
 
-    /** Total potongan deposit: kerusakan/kehilangan + denda telat. */
+    /** KTP pelanggan sedang dititipkan di basecamp. */
+    public function holdsIdCard(): bool
+    {
+        return $this->id_card_received_at !== null && $this->id_card_returned_at === null;
+    }
+
+    /** Total tagihan setelah pengembalian: kerusakan/kehilangan + denda telat. */
     public function totalCharges(): int
     {
         return $this->damage_total + $this->late_fee;
     }
 
-    /** Pelanggan tidak datang mengambil alat: biaya sewa hangus, deposit dikembalikan. */
+    /** Pelanggan tidak datang mengambil alat: biaya sewa hangus, stok dilepas. */
     public function markNoShow(): void
     {
-        $this->update([
-            'status' => self::NO_SHOW,
-            'deposit_refund' => $this->payment_status === 'paid' ? $this->deposit : 0,
-        ]);
+        $this->update(['status' => self::NO_SHOW]);
 
         // Pengajuan pembatalan yang masih menggantung ikut ditutup agar tidak macet.
         $this->cancellations()->where('status', CancellationRequest::PENDING)->update([

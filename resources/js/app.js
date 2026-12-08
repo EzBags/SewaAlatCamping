@@ -11,8 +11,8 @@ const tanggal = (iso) =>
 Alpine.data('reservation', (config) => ({
     start: config.start,
     end: config.end,
-    items: config.items, // [{id, name, rate, deposit}]
-    packages: config.packages, // [{id, name, rate, deposit, parts: {itemId: qty}}]
+    items: config.items, // [{id, name, rate}]
+    packages: config.packages, // [{id, name, rate, parts: {itemId: qty}}]
     qty: { ...config.qty }, // {'i12': 1, 'p3': 1}
     stock: {}, // itemId => sisa unit
     packageStock: {}, // packageId => sisa paket
@@ -93,20 +93,17 @@ Alpine.data('reservation', (config) => ({
         const lines = [];
         this.packages.forEach((p) => {
             const q = this.get('p' + p.id);
-            if (q > 0) lines.push({ key: 'p' + p.id, name: p.name, qty: q, total: p.rate * q * this.days, deposit: p.deposit * q });
+            if (q > 0) lines.push({ key: 'p' + p.id, name: p.name, qty: q, total: p.rate * q * this.days });
         });
         this.items.forEach((i) => {
             const q = this.get('i' + i.id);
-            if (q > 0) lines.push({ key: 'i' + i.id, name: i.name, qty: q, total: i.rate * q * this.days, deposit: i.deposit * q });
+            if (q > 0) lines.push({ key: 'i' + i.id, name: i.name, qty: q, total: i.rate * q * this.days });
         });
         return lines;
     },
 
     get subtotal() {
         return this.lines.reduce((s, l) => s + l.total, 0);
-    },
-    get deposit() {
-        return this.lines.reduce((s, l) => s + l.deposit, 0);
     },
 
     left(key) {

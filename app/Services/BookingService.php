@@ -70,7 +70,7 @@ class BookingService
                 $qty = $itemQtys[$item->id];
                 $lines[] = [
                     'item_id' => $item->id, 'name' => $item->name, 'qty' => $qty,
-                    'daily_rate' => $item->daily_rate, 'deposit' => $item->deposit * $qty,
+                    'daily_rate' => $item->daily_rate,
                     'line_total' => $item->daily_rate * $qty * $days,
                 ];
             }
@@ -78,13 +78,12 @@ class BookingService
                 $qty = $packageQtys[$package->id];
                 $lines[] = [
                     'package_id' => $package->id, 'name' => $package->name, 'qty' => $qty,
-                    'daily_rate' => $package->daily_rate, 'deposit' => $package->deposit * $qty,
+                    'daily_rate' => $package->daily_rate,
                     'line_total' => $package->daily_rate * $qty * $days,
                 ];
             }
 
             $subtotal = array_sum(array_column($lines, 'line_total'));
-            $deposit = array_sum(array_column($lines, 'deposit'));
 
             $booking = Booking::create([
                 'code' => $this->generateCode(),
@@ -99,8 +98,7 @@ class BookingService
                 'status' => Booking::PENDING_PAYMENT,
                 'payment_status' => 'unpaid',
                 'subtotal' => $subtotal,
-                'deposit' => $deposit,
-                'total' => $subtotal + $deposit,
+                'total' => $subtotal, // tanpa deposit uang: jaminannya KTP asli saat ambil
                 'notes' => $data['notes'] ?? null,
             ]);
 
@@ -140,8 +138,12 @@ class BookingService
         ]);
     }
 
-    public function markPickedUp(Booking $booking): void
+    /** Serah terima alat. Staff wajib sudah menerima KTP asli pemesan sebagai jaminan. */
+    public function markPickedUp(Booking $booking, bool $idCardReceived = false): void
     {
+        if (! $idCardReceived) {
+            throw ValidationException::withMessages(['id_card' => 'Terima dan cocokkan KTP asli pemesan sebagai jaminan sebelum menyerahkan alat.']);
+        }
         if ($booking->status !== Booking::CONFIRMED) {
             throw ValidationException::withMessages(['status' => 'Hanya booking terkonfirmasi yang bisa diserahkan.']);
         }
@@ -152,11 +154,11 @@ class BookingService
             throw ValidationException::withMessages(['status' => 'Selesaikan dulu pengajuan pembatalan pada booking ini.']);
         }
 
-        $booking->update(['status' => Booking::PICKED_UP, 'picked_up_at' => now()]);
-        ActivityLogger::log('booking.picked_up', "Menyerahkan alat booking {$booking->code} ke {$booking->contact_name}", $booking);
+        $booking->update(['status' => Booking::PICKED_UP, 'picked_up_at' => now(), 'id_card_received_at' => now()]);
+        ActivityLogger::log('booking.picked_up', "Menyerahkan alat booking {$booking->code} ke {$booking->contact_name}, KTP diterima sebagai jaminan", $booking);
     }
 
-    /** Staff menandai pelanggan tidak datang. Stok dilepas, deposit dikembalikan, biaya sewa hangus. */
+    /** Staff menandai pelanggan tidak datang. Stok dilepas, biaya sewa hangus. */
     public function markNoShow(Booking $booking): void
     {
         if ($booking->status !== Booking::CONFIRMED) {
@@ -172,7 +174,7 @@ class BookingService
 
     /**
      * Pengembalian alat + pemeriksaan kondisi.
-     * Biaya rusak/hilang dipotong dari deposit; sisanya menjadi kewajiban penggantian user.
+     * Biaya rusak/hilang dan denda telat menjadi tagihan wajib; KTP ditahan sampai tagihan lunas.
      *
      * @param  array<int, array{condition:string,qty:int,charge:int,note?:string|null,remove_from_stock?:bool}>  $conditions  item_id => kondisi
      */
@@ -218,9 +220,9 @@ class BookingService
                 $damageTotal += $charge;
             }
 
-            // Kerusakan + denda telat dipotong dari deposit; kelebihannya menjadi tagihan wajib.
-            $charges = $damageTotal + $lateFee;
-            $due = max(0, $charges - $booking->deposit);
+            // Tanpa deposit: seluruh biaya kerusakan + denda telat menjadi tagihan wajib.
+            // Tanpa tagihan, KTP langsung dikembalikan; dengan tagihan, KTP ditahan sampai lunas.
+            $due = $damageTotal + $lateFee;
 
             $booking->update([
                 'status' => Booking::RETURNED,
@@ -228,7 +230,7 @@ class BookingService
                 'late_days' => $lateDays,
                 'late_fee' => $lateFee,
                 'damage_total' => $damageTotal,
-                'deposit_refund' => max(0, $booking->deposit - $charges),
+                'id_card_returned_at' => $due > 0 ? null : now(),
                 'replacement_due' => $due,
                 'replacement_status' => $due > 0 ? 'unpaid' : 'none',
             ]);
@@ -249,10 +251,11 @@ class BookingService
             throw ValidationException::withMessages(['replacement' => 'Tidak ada tagihan penggantian yang perlu dibayar.']);
         }
 
-        $booking->update(['replacement_status' => 'paid']);
+        // Tagihan lunas = KTP jaminan dikembalikan.
+        $booking->update(['replacement_status' => 'paid', 'id_card_returned_at' => now()]);
 
         if ($byStaff) {
-            ActivityLogger::log('replacement.paid', "Menandai lunas penggantian alat booking {$booking->code} sebesar ".rupiah($booking->replacement_due), $booking);
+            ActivityLogger::log('replacement.paid', "Menandai lunas tagihan booking {$booking->code} sebesar ".rupiah($booking->replacement_due).' dan mengembalikan KTP', $booking);
         }
     }
 
@@ -271,7 +274,7 @@ class BookingService
 
     /**
      * Saran nominal refund sesuai kebijakan:
-     * ≥3 hari sebelum mulai = 100%; 1–2 hari = 50% sewa + deposit penuh; hari H = deposit saja.
+     * ≥3 hari sebelum mulai = 100% biaya sewa; 1–2 hari = 50%; hari H = tidak ada refund.
      */
     public function suggestedRefund(Booking $booking): int
     {
@@ -283,8 +286,8 @@ class BookingService
 
         return match (true) {
             $daysBefore >= 3 => $booking->total,
-            $daysBefore >= 1 => intdiv($booking->subtotal, 2) + $booking->deposit,
-            default => $booking->deposit,
+            $daysBefore >= 1 => intdiv($booking->total, 2),
+            default => 0,
         };
     }
 

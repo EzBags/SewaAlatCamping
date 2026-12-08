@@ -18,7 +18,7 @@
                         <span class="ml-2 font-bold">{{ $booking->contact_name }}</span>
                         <p class="text-sm text-muted">Sewa {{ tanggal($booking->start_date, 'j M') }} – {{ tanggal($booking->end_date, 'j M Y') }}. Diajukan {{ tanggal($cancel->created_at, 'j M Y, H.i') }}.</p>
                     </div>
-                    <div class="flex gap-2"><x-status :booking="$booking" /><x-status :cancellation="$cancel" /></div>
+                    <div class="flex flex-wrap gap-x-4 gap-y-1"><x-status :booking="$booking" /><x-status :cancellation="$cancel" /></div>
                 </div>
                 <blockquote class="mt-4 border-l-4 border-line pl-4 text-pine-soft">{{ $cancel->reason }}</blockquote>
 
@@ -30,7 +30,7 @@
                             <input id="r-{{ $cancel->id }}" type="number" name="refund_amount" min="0" max="{{ $booking->total }}" step="1000" value="{{ old('refund_amount', $suggest) }}" class="input tabular" @disabled($booking->payment_status !== 'paid')>
                             <p class="field-hint">
                                 @if ($booking->payment_status === 'paid')
-                                    Saran kebijakan: {{ rupiah($suggest) }} dari total {{ rupiah($booking->total) }} (termasuk deposit {{ rupiah($booking->deposit) }}).
+                                    Saran kebijakan: {{ rupiah($suggest) }} dari biaya sewa {{ rupiah($booking->total) }}.
                                 @else
                                     Belum dibayar, tidak ada refund.
                                     <input type="hidden" name="refund_amount" value="0">
@@ -38,8 +38,8 @@
                             </p>
                         </div>
                         <div>
-                            <label class="field-label" for="n-{{ $cancel->id }}">Catatan refund/deposit atau alasan menolak</label>
-                            <textarea id="n-{{ $cancel->id }}" name="staff_note" rows="2" class="input" required placeholder="Mis. Refund 100% termasuk deposit, transfer ke BCA a.n. pemesan (sandbox)."></textarea>
+                            <label class="field-label" for="n-{{ $cancel->id }}">Catatan refund atau alasan menolak</label>
+                            <textarea id="n-{{ $cancel->id }}" name="staff_note" rows="2" class="input" required placeholder="Mis. Refund 100% ditransfer ke BCA a.n. pemesan (sandbox)."></textarea>
                             @error('staff_note') <p class="field-error">{{ $message }}</p> @enderror
                         </div>
                         <div class="flex flex-wrap gap-2 md:col-span-2">

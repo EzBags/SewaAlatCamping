@@ -6,7 +6,7 @@
     </div>
 @endif
 
-@php $general = collect(['items', 'payment', 'status', 'reason', 'replacement', 'item', 'category', 'package', 'user', 'role', 'refund_amount', 'components'])->filter(fn ($k) => $errors->has($k)); @endphp
+@php $general = collect(['items', 'payment', 'status', 'id_card', 'reason', 'replacement', 'item', 'category', 'package', 'user', 'role', 'refund_amount', 'components'])->filter(fn ($k) => $errors->has($k)); @endphp
 @if ($general->isNotEmpty())
     <div role="alert" class="no-print mb-6 rounded-md border border-blaze-ink/40 bg-blaze-soft px-4 py-3 text-pine">
         <p class="font-bold">Belum bisa diproses:</p>

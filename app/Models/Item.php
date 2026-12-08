@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Item extends Model
 {
     protected $fillable = [
-        'category_id', 'name', 'slug', 'description', 'photo_path', 'daily_rate', 'deposit',
+        'category_id', 'name', 'slug', 'description', 'photo_path', 'daily_rate',
         'replacement_cost', 'total_stock', 'out_of_service', 'is_active',
     ];
 
@@ -22,7 +22,6 @@ class Item extends Model
     {
         return [
             'daily_rate' => 'integer',
-            'deposit' => 'integer',
             'replacement_cost' => 'integer',
             'total_stock' => 'integer',
             'out_of_service' => 'integer',

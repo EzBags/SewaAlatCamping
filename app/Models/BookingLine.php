@@ -7,14 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class BookingLine extends Model
 {
-    protected $fillable = ['booking_id', 'item_id', 'package_id', 'name', 'qty', 'daily_rate', 'deposit', 'line_total'];
+    protected $fillable = ['booking_id', 'item_id', 'package_id', 'name', 'qty', 'daily_rate', 'line_total'];
 
     protected function casts(): array
     {
         return [
             'qty' => 'integer',
             'daily_rate' => 'integer',
-            'deposit' => 'integer',
             'line_total' => 'integer',
         ];
     }

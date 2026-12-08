@@ -18,18 +18,18 @@
         <button class="btn btn-dark">Terapkan</button>
     </form>
 
-    <div class="panel mt-4 overflow-x-auto">
+    <div class="panel mt-4 table-wrap" tabindex="0" role="region" aria-label="Daftar pengguna">
         <table class="table min-w-[760px]">
             <thead><tr><th scope="col">Nama</th><th scope="col">Email</th><th scope="col">HP</th><th scope="col">Peran</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Aksi</span></th></tr></thead>
             <tbody>
                 @forelse ($users as $user)
                     <tr>
-                        <td class="font-bold">{{ $user->name }} @if ($user->is(auth()->user())) <span class="text-sm font-normal text-muted">(Anda)</span> @endif</td>
-                        <td>{{ $user->email }}</td>
-                        <td>{{ $user->phone ?? '–' }}</td>
-                        <td>{{ $user->roleLabel() }}</td>
-                        <td>@if ($user->is_active) <x-status value="active" label="Aktif" /> @else <x-status value="cancelled" label="Nonaktif" /> @endif</td>
-                        <td class="whitespace-nowrap text-right">
+                        <td data-label="Nama" class="font-bold">{{ $user->name }} @if ($user->is(auth()->user())) <span class="text-sm font-normal text-muted">(Anda)</span> @endif</td>
+                        <td data-label="Email">{{ $user->email }}</td>
+                        <td data-label="HP">{{ $user->phone ?? '–' }}</td>
+                        <td data-label="Peran">{{ $user->roleLabel() }}</td>
+                        <td data-label="Status">@if ($user->is_active) <x-status value="active" label="Aktif" /> @else <x-status value="cancelled" label="Nonaktif" /> @endif</td>
+                        <td data-label="" class="whitespace-nowrap text-right">
                             <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-ghost btn-sm">Edit</a>
                             @unless ($user->is(auth()->user()))
                                 <form method="post" action="{{ route('admin.users.destroy', $user) }}" class="inline" data-confirm="Hapus akun {{ $user->email }}? Riwayat booking tetap tersimpan." data-confirm-danger>@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>

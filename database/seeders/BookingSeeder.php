@@ -104,7 +104,7 @@ class BookingSeeder extends Seeder
         // 2) Sedang disewa, kembali besok.
         $b = $this->make(['start_date' => today()->subDay()->toDateString(), 'end_date' => today()->addDay()->toDateString(), 'items' => [$tenda2->id => 1, $sbPolar->id => 2]] + $contact, $demoUser, 'BW-KEMAH4');
         $this->paid($b, now()->subDays(4));
-        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDay()->setTime(8, 15)]);
+        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDay()->setTime(8, 15), 'id_card_received_at' => today()->subDay()->setTime(8, 15)]);
 
         // 3) Pengajuan pembatalan menunggu keputusan staff.
         $b = $this->make(['start_date' => today()->addDays(14)->toDateString(), 'end_date' => today()->addDays(16)->toDateString(), 'packages' => [$keluarga->id => 1]] + $contact, $demoUser, 'BW-BATAL5');
@@ -115,7 +115,7 @@ class BookingSeeder extends Seeder
         //    karena tagihan yang belum lunas memblokir reservasi baru).
         $b = $this->make(['start_date' => today()->subDays(12)->toDateString(), 'end_date' => today()->subDays(10)->toDateString(), 'packages' => [$solo->id => 1]] + $contact, $demoUser, 'BW-RUSAK7');
         $this->paid($b, now()->subDays(15));
-        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDays(12)->setTime(9, 0)]);
+        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDays(12)->setTime(9, 0), 'id_card_received_at' => today()->subDays(12)->setTime(9, 0)]);
         $matrasAngin = Item::where('slug', 'matras-angin')->first();
         $pole = Item::where('slug', 'trekking-pole-sepasang')->first();
         $b->damageReports()->createMany([
@@ -127,7 +127,7 @@ class BookingSeeder extends Seeder
         $damage = 150000 + $pole->replacement_cost;
         $b->update([
             'status' => Booking::RETURNED, 'returned_at' => today()->subDays(10)->setTime(16, 40), 'damage_total' => $damage,
-            'deposit_refund' => max(0, $b->deposit - $damage), 'replacement_due' => max(0, $damage - $b->deposit), 'replacement_status' => 'unpaid',
+            'replacement_due' => $damage, 'replacement_status' => 'unpaid',
         ]);
 
         // 5) Pengambilan hari ini oleh pelanggan lain (muncul di "Sewa hari ini").
@@ -141,7 +141,7 @@ class BookingSeeder extends Seeder
         $b = $this->make(['start_date' => today()->subDays(4)->toDateString(), 'end_date' => today()->subDays(2)->toDateString(), 'items' => [$carrier->id => 1, $sbPolar->id => 1],
             'contact_name' => 'Galih Permana', 'contact_email' => 'galih@contoh.id', 'contact_phone' => '081355566677'], null, 'BW-TELAT3');
         $this->paid($b, now()->subDays(6));
-        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDays(4)->setTime(7, 30)]);
+        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDays(4)->setTime(7, 30), 'id_card_received_at' => today()->subDays(4)->setTime(7, 30)]);
 
         // 6) Pembatalan menunggu dari tamu lain.
         $b = $this->make(['start_date' => today()->addDays(5)->toDateString(), 'end_date' => today()->addDays(6)->toDateString(), 'packages' => [$pendaki->id => 1],
@@ -195,7 +195,8 @@ class BookingSeeder extends Seeder
             'status' => Booking::RETURNED,
             'picked_up_at' => $booking->start_date->copy()->setTime(8, 0),
             'returned_at' => $booking->end_date->copy()->setTime(17, 0),
-            'deposit_refund' => $booking->deposit,
+            'id_card_received_at' => $booking->start_date->copy()->setTime(8, 0),
+            'id_card_returned_at' => $booking->end_date->copy()->setTime(17, 0),
         ]);
     }
 

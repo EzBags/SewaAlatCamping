@@ -72,9 +72,9 @@ class BookingController extends Controller
         ]);
     }
 
-    public function pickup(Booking $booking, BookingService $service): RedirectResponse
+    public function pickup(Request $request, Booking $booking, BookingService $service): RedirectResponse
     {
-        $service->markPickedUp($booking);
+        $service->markPickedUp($booking, $request->boolean('id_card'));
 
         return back()->with('status', "Alat booking {$booking->code} ditandai sudah diambil.");
     }
@@ -83,7 +83,7 @@ class BookingController extends Controller
     {
         $service->markNoShow($booking);
 
-        return back()->with('status', "Booking {$booking->code} ditandai tidak diambil. Stok dilepas, deposit dikembalikan.");
+        return back()->with('status', "Booking {$booking->code} ditandai tidak diambil. Stok dilepas.");
     }
 
     public function return(Request $request, Booking $booking, BookingService $service): RedirectResponse

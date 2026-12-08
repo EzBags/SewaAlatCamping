@@ -267,6 +267,46 @@
         min-height: 36px;
     }
 
+    /* Status: penanda jalur (cat di pohon/batu). Lihat components/status.blade.php. */
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        max-width: 100%;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+    }
+    .status-stack {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+    }
+    .blaze {
+        flex: none;
+        width: 0.4rem;
+        height: 1rem;
+        border-radius: 2px;
+        background: currentColor;
+    }
+    .blaze--double {
+        margin-right: 0.45rem;
+        box-shadow: 0.55rem 0 0 currentColor;
+    }
+    .blaze--outline {
+        background: transparent;
+        box-shadow: inset 0 0 0 2px currentColor;
+    }
+    .blaze--broken {
+        background: linear-gradient(currentColor 0 38%, transparent 38% 62%, currentColor 62%);
+    }
+    .blaze--dot {
+        width: 0.45rem;
+        height: 0.45rem;
+        border-radius: 50%;
+    }
+
     .field-label {
         @apply mb-1.5 block text-[0.95rem] font-semibold;
     }
@@ -325,6 +365,78 @@
     }
     .table tbody tr:hover {
         @apply bg-mist;
+    }
+
+    /*
+     * Tabel responsif (pedoman responsive-table): di kontainer sempit setiap baris menjadi kartu,
+     * label kolom diambil dari data-label. Pakai container query, jadi ikut lebar panel, bukan layar.
+     */
+    .table-wrap {
+        container-type: inline-size;
+        overflow-x: auto;
+    }
+    @container (width < 40rem) {
+        .table-wrap .table {
+            min-width: 0 !important;
+        }
+        .table-wrap .table,
+        .table-wrap .table tbody,
+        .table-wrap .table tr,
+        .table-wrap .table td {
+            display: block;
+        }
+        .table-wrap .table thead {
+            display: none;
+        }
+        .table-wrap .table tbody tr {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--color-line);
+        }
+        .table-wrap .table tbody tr:last-child {
+            border-bottom: 0;
+        }
+        .table-wrap .table td {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.2rem 0;
+            border: 0;
+            text-align: end;
+            white-space: normal;
+            max-width: none;
+        }
+        .table-wrap .table td::before {
+            content: attr(data-label);
+            flex: none;
+            font-size: 0.875rem;
+            color: var(--color-muted);
+            text-align: start;
+        }
+        /* Kolom pertama = judul kartu; kolom tanpa label (aksi) rata kiri. */
+        .table-wrap .table td:first-child {
+            justify-content: flex-start;
+            padding-bottom: 0.35rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-align: start;
+        }
+        .table-wrap .table td:first-child::before,
+        .table-wrap .table td[data-label='']::before,
+        .table-wrap .table td[colspan]::before {
+            content: none;
+        }
+        .table-wrap .table td[data-label=''] {
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            padding-top: 0.6rem;
+        }
+        .table-wrap .table td[colspan] {
+            justify-content: center;
+        }
+        .table-wrap .table .status-stack {
+            align-items: flex-end;
+        }
     }
 
     /* Daftar harga ala papan basecamp: nama ....... harga */

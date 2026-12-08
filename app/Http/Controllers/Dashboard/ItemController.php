@@ -24,7 +24,7 @@ class ItemController extends Controller
 
     public function create(): View
     {
-        return view('dashboard.items.form', ['item' => new Item(['is_active' => true, 'out_of_service' => 0, 'deposit' => 0, 'replacement_cost' => 0]), 'categories' => Category::orderBy('name')->get()]);
+        return view('dashboard.items.form', ['item' => new Item(['is_active' => true, 'out_of_service' => 0, 'replacement_cost' => 0]), 'categories' => Category::orderBy('name')->get()]);
     }
 
     public function store(ItemRequest $request): RedirectResponse

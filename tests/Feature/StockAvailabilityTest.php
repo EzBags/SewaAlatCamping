@@ -21,7 +21,7 @@ class StockAvailabilityTest extends TestCase
         $this->assertSame(Booking::PENDING_PAYMENT, $booking->status);
         $this->assertSame(2, $booking->days);
         $this->assertSame(35000 * 3 * 2, $booking->subtotal);
-        $this->assertSame(50000 * 3, $booking->deposit);
+        $this->assertSame($booking->subtotal, $booking->total); // tanpa deposit, jaminannya KTP
     }
 
     public function test_booking_exceeding_stock_is_rejected(): void

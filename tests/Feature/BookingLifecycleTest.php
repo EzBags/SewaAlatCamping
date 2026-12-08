@@ -119,8 +119,13 @@ class BookingLifecycleTest extends TestCase
         $booking = $this->createPaidBooking(['start_date' => today()->toDateString(), 'end_date' => today()->addDay()->toDateString()]);
         $tent = Item::where('slug', 'tenda-dome-2-orang')->first();
 
-        $this->actingAs($this->staff)->post(route('dashboard.bookings.pickup', $booking->code))->assertSessionHasNoErrors();
+        // Tanpa konfirmasi KTP, alat tidak boleh diserahkan.
+        $this->actingAs($this->staff)->post(route('dashboard.bookings.pickup', $booking->code))->assertSessionHasErrors('id_card');
+        $this->assertSame(Booking::CONFIRMED, $booking->refresh()->status);
+
+        $this->actingAs($this->staff)->post(route('dashboard.bookings.pickup', $booking->code), ['id_card' => '1'])->assertSessionHasNoErrors();
         $this->assertSame(Booking::PICKED_UP, $booking->refresh()->status);
+        $this->assertTrue($booking->holdsIdCard());
 
         $this->actingAs($this->staff)->post(route('dashboard.bookings.return', $booking->code), [
             'conditions' => [$tent->id => ['condition' => 'hilang', 'qty' => 1, 'charge' => 650000, 'note' => 'Tertinggal di pos 3', 'remove_from_stock' => '1']],
@@ -129,9 +134,9 @@ class BookingLifecycleTest extends TestCase
         $booking->refresh();
         $this->assertSame(Booking::RETURNED, $booking->status);
         $this->assertSame(650000, $booking->damage_total);
-        $this->assertSame(0, $booking->deposit_refund);                 // deposit 100.000 habis
-        $this->assertSame(650000 - 100000, $booking->replacement_due);  // sisa wajib diganti
+        $this->assertSame(650000, $booking->replacement_due);  // tanpa deposit: seluruh biaya wajib dibayar
         $this->assertSame('unpaid', $booking->replacement_status);
+        $this->assertTrue($booking->holdsIdCard());           // KTP ditahan sampai lunas
         $this->assertSame(1, $tent->refresh()->out_of_service);
 
         // Selama belum lunas, reservasi baru dengan email yang sama ditolak.
@@ -141,6 +146,7 @@ class BookingLifecycleTest extends TestCase
         $this->actingAs($this->customer)->get(route('account.index'))->assertSee('Tagihan penggantian alat');
         $this->actingAs($this->customer)->post(route('account.booking.replacement', $booking->code))->assertSessionHasNoErrors();
         $this->assertSame('paid', $booking->refresh()->replacement_status);
+        $this->assertFalse($booking->holdsIdCard());          // lunas = KTP dikembalikan
         $this->post(route('reservation.store'), $this->bookingPayload(['items' => [$tent->id => 1]]))->assertSessionHasNoErrors();
     }
 
@@ -148,7 +154,7 @@ class BookingLifecycleTest extends TestCase
     {
         $booking = $this->createPaidBooking();
 
-        $this->actingAs($this->staff)->post(route('dashboard.bookings.pickup', $booking->code))->assertSessionHasErrors('status');
+        $this->actingAs($this->staff)->post(route('dashboard.bookings.pickup', $booking->code), ['id_card' => '1'])->assertSessionHasErrors('status');
         $this->assertSame(Booking::CONFIRMED, $booking->refresh()->status);
     }
 

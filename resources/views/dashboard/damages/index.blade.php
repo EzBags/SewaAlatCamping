@@ -1,5 +1,5 @@
 <x-layout.dashboard title="Kondisi alat">
-    <p class="max-w-3xl text-pine-soft">Temuan kerusakan dan kehilangan dari pemeriksaan pengembalian. Biaya dipotong dari deposit; kelebihannya menjadi tagihan penggantian wajib bagi pelanggan.</p>
+    <p class="max-w-3xl text-pine-soft">Temuan kerusakan dan kehilangan dari pemeriksaan pengembalian. Biayanya menjadi tagihan wajib bagi pelanggan, dan KTP jaminan ditahan sampai lunas.</p>
 
     <section class="mt-8" aria-labelledby="ditarik">
         <h2 id="ditarik" class="text-3xl">Unit ditarik dari stok</h2>
@@ -20,22 +20,22 @@
 
     <section class="mt-10" aria-labelledby="temuan">
         <h2 id="temuan" class="text-3xl">Riwayat temuan</h2>
-        <div class="panel mt-4 overflow-x-auto">
+        <div class="panel mt-4 table-wrap" tabindex="0" role="region" aria-label="Riwayat temuan kerusakan">
             <table class="table min-w-[820px]">
                 <thead><tr><th scope="col">Tanggal</th><th scope="col">Booking</th><th scope="col">Alat</th><th scope="col">Jenis</th><th scope="col">Keterangan</th><th scope="col" class="text-right">Biaya</th><th scope="col">Tagihan</th></tr></thead>
                 <tbody>
                     @forelse ($reports as $report)
                         <tr>
-                            <td class="whitespace-nowrap text-sm">{{ tanggal($report->created_at, 'j M Y') }}</td>
-                            <td><a href="{{ route('dashboard.bookings.show', $report->booking->code) }}" class="tabular link">{{ $report->booking->code }}</a><br><span class="text-sm text-muted">{{ $report->booking->contact_name }}</span></td>
-                            <td>{{ $report->qty }}× {{ $report->item?->name ?? 'Alat terhapus' }}</td>
-                            <td><x-status :value="$report->type" :label="$report->typeLabel()" /></td>
-                            <td class="max-w-72 text-sm">{{ $report->description }}</td>
-                            <td class="tabular text-right">{{ rupiah($report->charge_amount) }}</td>
-                            <td>
+                            <td data-label="Tanggal" class="whitespace-nowrap text-sm">{{ tanggal($report->created_at, 'j M Y') }}</td>
+                            <td data-label="Booking"><a href="{{ route('dashboard.bookings.show', $report->booking->code) }}" class="tabular link">{{ $report->booking->code }}</a><br><span class="text-sm text-muted">{{ $report->booking->contact_name }}</span></td>
+                            <td data-label="Alat">{{ $report->qty }}× {{ $report->item?->name ?? 'Alat terhapus' }}</td>
+                            <td data-label="Jenis"><x-status :value="$report->type" :label="$report->typeLabel()" /></td>
+                            <td data-label="Keterangan" class="max-w-72 text-sm">{{ $report->description }}</td>
+                            <td data-label="Biaya" class="tabular text-right">{{ rupiah($report->charge_amount) }}</td>
+                            <td data-label="Tagihan">
                                 @if ($report->booking->replacement_status === 'unpaid') <x-status value="unpaid" label="Belum lunas" />
                                 @elseif ($report->booking->replacement_status === 'paid') <x-status value="paid" label="Lunas" />
-                                @else <span class="text-sm text-muted">Tertutup deposit</span> @endif
+                                @else <span class="text-sm text-muted">Tanpa biaya</span> @endif
                             </td>
                         </tr>
                     @empty
