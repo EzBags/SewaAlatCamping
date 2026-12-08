@@ -13,7 +13,8 @@
 
         <ul class="mt-8 divide-y divide-line border-y border-line">
             @forelse ($items as $item)
-                <li class="grid gap-3 py-6 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8">
+                <li class="grid gap-4 py-6 sm:grid-cols-[112px_1fr_auto] sm:items-center sm:gap-8">
+                    <img src="{{ $item->photoUrl() }}" alt="{{ $item->name }}" loading="lazy" width="112" height="112" class="h-28 w-28 rounded-md border border-line object-cover">
                     <div>
                         <p class="text-sm font-bold text-moss">{{ $item->category->name }}</p>
                         <h2 class="mt-0.5 text-3xl">{{ $item->name }}</h2>

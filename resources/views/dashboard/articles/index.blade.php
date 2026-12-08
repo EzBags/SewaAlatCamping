@@ -14,7 +14,7 @@
                         <td class="whitespace-nowrap text-right">
                             @if ($article->is_published)<a href="{{ route('articles.show', $article->slug) }}" class="btn btn-ghost btn-sm">Lihat</a>@endif
                             <a href="{{ route('dashboard.articles.edit', $article) }}" class="btn btn-ghost btn-sm">Edit</a>
-                            <form method="post" action="{{ route('dashboard.articles.destroy', $article) }}" class="inline" onsubmit="return confirm('Hapus artikel ini?')">@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>
+                            <form method="post" action="{{ route('dashboard.articles.destroy', $article) }}" class="inline" data-confirm="Hapus artikel ini?" data-confirm-danger>@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>
                         </td>
                     </tr>
                 @empty

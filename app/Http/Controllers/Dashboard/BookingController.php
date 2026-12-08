@@ -95,7 +95,8 @@ class BookingController extends Controller
             'conditions.*.charge' => ['nullable', 'integer', 'min:0', 'max:50000000'],
             'conditions.*.note' => ['nullable', 'string', 'max:300'],
             'conditions.*.remove_from_stock' => ['nullable', 'boolean'],
-        ]);
+            'late_fee' => ['nullable', 'integer', 'min:0', 'max:50000000'],
+        ], [], ['late_fee' => 'denda keterlambatan']);
 
         foreach ($data['conditions'] as $itemId => $row) {
             if ($row['condition'] !== 'baik' && empty($row['note'])) {
@@ -109,7 +110,7 @@ class BookingController extends Controller
             'charge' => (int) ($row['charge'] ?? 0),
             'note' => $row['note'] ?? null,
             'remove_from_stock' => (bool) ($row['remove_from_stock'] ?? false),
-        ], $data['conditions']));
+        ], $data['conditions']), isset($data['late_fee']) ? (int) $data['late_fee'] : null);
 
         return back()->with('status', "Pengembalian booking {$booking->code} dicatat.");
     }

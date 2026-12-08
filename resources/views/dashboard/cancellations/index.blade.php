@@ -43,7 +43,7 @@
                             @error('staff_note') <p class="field-error">{{ $message }}</p> @enderror
                         </div>
                         <div class="flex flex-wrap gap-2 md:col-span-2">
-                            <button name="decision" value="approve" class="btn btn-dark" onclick="return confirm('Setujui? Booking akan dibatalkan dan stok dilepas.')">Setujui pembatalan</button>
+                            <button name="decision" value="approve" class="btn btn-dark" data-confirm="Setujui? Booking akan dibatalkan dan stok dilepas.">Setujui pembatalan</button>
                             <button name="decision" value="reject" class="btn btn-danger">Tolak pengajuan</button>
                         </div>
                     </form>

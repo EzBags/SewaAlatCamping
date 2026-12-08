@@ -22,7 +22,7 @@ class ReservationController extends Controller
         $end = $this->safeDate($request->query('selesai')) ?? $start->copy()->addDay();
 
         return view('public.reservation', [
-            'categories' => Category::with(['items' => fn ($q) => $q->active()->orderBy('daily_rate')])->orderBy('id')->get(),
+            'categories' => Category::with(['items' => fn ($q) => $q->active()->with('category')->orderBy('daily_rate')])->orderBy('id')->get(),
             'packages' => Package::active()->with('items')->orderBy('daily_rate')->get(),
             'preselectItem' => (int) $request->query('alat'),
             'preselectPackage' => (int) $request->query('paket'),

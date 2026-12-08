@@ -27,6 +27,8 @@ class ItemRequest extends FormRequest
             'total_stock' => ['required', 'integer', 'min:0', 'max:1000'],
             'out_of_service' => ['required', 'integer', 'min:0', 'lte:total_stock'],
             'is_active' => ['boolean'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=200,min_height=200'],
+            'remove_photo' => ['nullable', 'boolean'],
         ];
     }
 
@@ -60,11 +62,17 @@ class ItemRequest extends FormRequest
             'replacement_cost' => 'biaya ganti',
             'total_stock' => 'stok total',
             'out_of_service' => 'unit rusak/hilang',
+            'photo' => 'foto alat',
         ];
     }
 
     public function messages(): array
     {
-        return ['out_of_service.lte' => 'Unit rusak/hilang tidak boleh melebihi stok total.'];
+        return [
+            'out_of_service.lte' => 'Unit rusak/hilang tidak boleh melebihi stok total.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
+            'photo.dimensions' => 'Foto minimal 200 x 200 piksel.',
+            'photo.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
+        ];
     }
 }

@@ -63,7 +63,7 @@
                         <h2 class="mt-8 text-2xl">{{ $category->name }}</h2>
                         <ul class="mt-2 divide-y divide-line border-y border-line">
                             @foreach ($category->items as $item)
-                                @include('public.partials.qty-row', ['key' => 'i'.$item->id, 'field' => 'items['.$item->id.']', 'name' => $item->name, 'rate' => $item->daily_rate, 'note' => 'Deposit '.rupiah($item->deposit).' per unit'])
+                                @include('public.partials.qty-row', ['key' => 'i'.$item->id, 'field' => 'items['.$item->id.']', 'name' => $item->name, 'rate' => $item->daily_rate, 'note' => 'Deposit '.rupiah($item->deposit).' per unit', 'photo' => $item->photoUrl()])
                             @endforeach
                         </ul>
                     @endforeach

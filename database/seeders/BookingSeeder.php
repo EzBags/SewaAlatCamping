@@ -137,6 +137,12 @@ class BookingSeeder extends Seeder
             $this->paid($b, now()->subDays(3));
         }
 
+        // 5b) Sedang disewa dan telat kembali 2 hari: coba denda keterlambatan di form pengembalian.
+        $b = $this->make(['start_date' => today()->subDays(4)->toDateString(), 'end_date' => today()->subDays(2)->toDateString(), 'items' => [$carrier->id => 1, $sbPolar->id => 1],
+            'contact_name' => 'Galih Permana', 'contact_email' => 'galih@contoh.id', 'contact_phone' => '081355566677'], null, 'BW-TELAT3');
+        $this->paid($b, now()->subDays(6));
+        $b->update(['status' => Booking::PICKED_UP, 'picked_up_at' => today()->subDays(4)->setTime(7, 30)]);
+
         // 6) Pembatalan menunggu dari tamu lain.
         $b = $this->make(['start_date' => today()->addDays(5)->toDateString(), 'end_date' => today()->addDays(6)->toDateString(), 'packages' => [$pendaki->id => 1],
             'contact_name' => 'Dimas Saputra', 'contact_email' => 'dimas@contoh.id', 'contact_phone' => '081377788899']);

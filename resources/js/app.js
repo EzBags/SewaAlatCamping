@@ -198,5 +198,64 @@ Alpine.data('countdown', (deadlineIso) => ({
     },
 }));
 
+/**
+ * Dialog konfirmasi bergaya aplikasi untuk aksi penting.
+ * Pakai atribut data-confirm="pesan" pada <form> atau tombol submit; tambah data-confirm-danger untuk aksi merusak.
+ */
+function openConfirm(message, danger) {
+    let dialog = document.getElementById('confirm-dialog');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.id = 'confirm-dialog';
+        dialog.setAttribute('aria-labelledby', 'confirm-title');
+        dialog.setAttribute('aria-describedby', 'confirm-message');
+        dialog.className = 'm-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-paper p-0 text-pine shadow-xl backdrop:bg-pine/50';
+        dialog.innerHTML = `
+            <form method="dialog" class="p-6">
+                <h2 id="confirm-title" class="text-3xl">Konfirmasi</h2>
+                <p id="confirm-message" class="mt-3"></p>
+                <div class="mt-6 flex flex-wrap justify-end gap-2">
+                    <button value="cancel" class="btn btn-ghost" data-role="cancel">Batal</button>
+                    <button value="ok" class="btn btn-dark" data-role="ok">Ya, lanjutkan</button>
+                </div>
+            </form>`;
+        document.body.appendChild(dialog);
+    }
+
+    dialog.querySelector('#confirm-message').textContent = message;
+    const ok = dialog.querySelector('[data-role=ok]');
+    ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-dark');
+    dialog.returnValue = '';
+    dialog.showModal();
+    // Aksi merusak: fokus awal di "Batal" agar Enter tidak langsung menghapus.
+    dialog.querySelector(danger ? '[data-role=cancel]' : '[data-role=ok]').focus();
+
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+    });
+}
+
+document.addEventListener(
+    'submit',
+    (event) => {
+        const form = event.target;
+        if (form.dataset.confirmed === '1') {
+            delete form.dataset.confirmed;
+            return;
+        }
+        const submitter = event.submitter;
+        const source = submitter && submitter.dataset.confirm ? submitter : form.dataset.confirm ? form : null;
+        if (!source || typeof HTMLDialogElement === 'undefined') return;
+
+        event.preventDefault();
+        openConfirm(source.dataset.confirm, 'confirmDanger' in source.dataset).then((ok) => {
+            if (!ok) return;
+            form.dataset.confirmed = '1';
+            form.requestSubmit(submitter || undefined);
+        });
+    },
+    true,
+);
+
 window.Alpine = Alpine;
 Alpine.start();

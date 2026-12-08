@@ -32,7 +32,7 @@
                         <td class="whitespace-nowrap text-right">
                             <a href="{{ route('admin.users.edit', $user) }}" class="btn btn-ghost btn-sm">Edit</a>
                             @unless ($user->is(auth()->user()))
-                                <form method="post" action="{{ route('admin.users.destroy', $user) }}" class="inline" onsubmit="return confirm('Hapus akun {{ $user->email }}? Riwayat booking tetap tersimpan.')">@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>
+                                <form method="post" action="{{ route('admin.users.destroy', $user) }}" class="inline" data-confirm="Hapus akun {{ $user->email }}? Riwayat booking tetap tersimpan." data-confirm-danger>@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>
                             @endunless
                         </td>
                     </tr>

@@ -39,10 +39,16 @@
                 <h2 class="text-2xl">Kondisi alat</h2>
                 @if ($booking->status !== 'returned')
                     <p class="mt-2 text-muted">Kondisi alat diperiksa saat pengembalian.</p>
-                @elseif ($booking->damageReports->isEmpty())
-                    <p class="mt-2">Semua alat kembali dalam kondisi baik. Deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
+                @elseif ($booking->damageReports->isEmpty() && $booking->late_fee === 0)
+                    <p class="mt-2">Semua alat kembali tepat waktu dalam kondisi baik. Deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
                 @else
                     <ul class="mt-3 space-y-3">
+                        @if ($booking->late_days > 0)
+                            <li class="border-b border-line pb-3">
+                                <div class="flex items-center justify-between gap-3"><strong>Terlambat {{ $booking->late_days }} hari</strong><x-status value="pending_payment" label="Denda telat" /></div>
+                                <p class="tabular text-sm font-bold">Denda {{ rupiah($booking->late_fee) }}</p>
+                            </li>
+                        @endif
                         @foreach ($booking->damageReports as $report)
                             <li class="border-b border-line pb-3">
                                 <div class="flex items-center justify-between gap-3"><strong>{{ $report->qty }}× {{ $report->item?->name }}</strong><x-status :value="$report->type" :label="$report->typeLabel()" /></div>
@@ -52,13 +58,13 @@
                         @endforeach
                     </ul>
                     <dl class="mt-3 space-y-1">
-                        <div class="flex justify-between"><dt>Total kerusakan/kehilangan</dt><dd class="tabular">{{ rupiah($booking->damage_total) }}</dd></div>
-                        <div class="flex justify-between"><dt>Dipotong dari deposit</dt><dd class="tabular">{{ rupiah(min($booking->deposit, $booking->damage_total)) }}</dd></div>
+                        <div class="flex justify-between"><dt>Total kerusakan, kehilangan, dan denda</dt><dd class="tabular">{{ rupiah($booking->totalCharges()) }}</dd></div>
+                        <div class="flex justify-between"><dt>Dipotong dari deposit</dt><dd class="tabular">{{ rupiah(min($booking->deposit, $booking->totalCharges())) }}</dd></div>
                         <div class="flex justify-between"><dt>Deposit kembali</dt><dd class="tabular">{{ rupiah($booking->deposit_refund) }}</dd></div>
                         <div class="flex justify-between text-lg font-bold"><dt>Wajib diganti</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
                     </dl>
                     @if ($booking->replacement_status === 'unpaid')
-                        <form method="post" action="{{ route('account.booking.replacement', $booking->code) }}" class="mt-4" onsubmit="return confirm('Bayar penggantian {{ rupiah($booking->replacement_due) }} lewat sandbox?')">
+                        <form method="post" action="{{ route('account.booking.replacement', $booking->code) }}" class="mt-4" data-confirm="Bayar tagihan {{ rupiah($booking->replacement_due) }} lewat sandbox?">
                             @csrf
                             <button class="btn btn-primary w-full">Bayar penggantian {{ rupiah($booking->replacement_due) }} (sandbox)</button>
                         </form>

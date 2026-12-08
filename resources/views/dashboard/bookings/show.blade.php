@@ -74,7 +74,7 @@
             @else
                 <div class="mt-4 flex flex-wrap gap-2">
                     <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}">@csrf<button class="btn btn-dark">Tandai alat sudah diambil</button></form>
-                    <form method="post" action="{{ route('dashboard.bookings.no-show', $booking->code) }}" onsubmit="return confirm('Tandai {{ $booking->code }} tidak diambil? Stok dilepas, biaya sewa hangus, deposit dikembalikan.')">@csrf<button class="btn btn-danger">Pelanggan tidak datang</button></form>
+                    <form method="post" action="{{ route('dashboard.bookings.no-show', $booking->code) }}" data-confirm="Tandai {{ $booking->code }} tidak diambil? Stok dilepas, biaya sewa hangus, deposit dikembalikan." data-confirm-danger>@csrf<button class="btn btn-danger">Pelanggan tidak datang</button></form>
                 </div>
                 <p class="mt-2 text-sm text-muted">Jika sampai {{ tanggal($booking->end_date, 'j F Y') }} alat tidak diambil, sistem otomatis menandainya tidak diambil.</p>
             @endif
@@ -84,8 +84,8 @@
     @if ($booking->status === 'picked_up')
         <section id="pengembalian" class="panel mt-8 scroll-mt-6 p-6" aria-labelledby="kembali">
             <h2 id="kembali" class="text-3xl">Pengembalian dan cek kondisi</h2>
-            <p class="mt-2 max-w-3xl text-pine/85">Periksa setiap alat. Untuk alat rusak/hilang, biaya ganti terisi otomatis (hilang = biaya ganti penuh, rusak = 50%) dan bisa diubah. Total biaya dipotong dari deposit {{ rupiah($booking->deposit) }}; kelebihannya menjadi tagihan penggantian wajib bagi pelanggan.</p>
-            <form method="post" action="{{ route('dashboard.bookings.return', $booking->code) }}" class="mt-5 space-y-4" onsubmit="return confirm('Simpan hasil pemeriksaan dan tutup sewa ini?')">
+            <p class="mt-2 max-w-3xl text-pine/85">Periksa setiap alat. Untuk alat rusak/hilang, biaya ganti terisi otomatis (hilang = biaya ganti penuh, rusak = 50%) dan bisa diubah. Total biaya dan denda telat dipotong dari deposit {{ rupiah($booking->deposit) }}; kelebihannya menjadi tagihan wajib bagi pelanggan.</p>
+            <form method="post" action="{{ route('dashboard.bookings.return', $booking->code) }}" class="mt-5 space-y-4" data-confirm="Simpan hasil pemeriksaan dan tutup sewa {{ $booking->code }}?">
                 @csrf
                 @foreach ($usageItems as $row)
                     @php $item = $row['item']; $base = 'conditions['.$item->id.']'; @endphp
@@ -121,6 +121,17 @@
                         </label>
                     </fieldset>
                 @endforeach
+
+                @php $late = $booking->lateDays(); @endphp
+                @if ($late > 0)
+                    <div class="rounded-md border border-amber/40 bg-amber-soft p-4">
+                        <p class="font-bold">Terlambat {{ $late }} hari dari jadwal kembali {{ tanggal($booking->end_date, 'j F Y') }}.</p>
+                        <p class="mt-1 text-sm">Saran denda: tarif sewa harian {{ rupiah(round($booking->subtotal / max(1, $booking->days))) }} × {{ $late }} hari. Isi 0 jika denda dibebaskan.</p>
+                        <label for="late_fee" class="field-label mt-3">Denda keterlambatan (Rp)</label>
+                        <input id="late_fee" name="late_fee" type="number" min="0" step="1000" value="{{ old('late_fee', $booking->suggestedLateFee()) }}" class="input tabular max-w-xs">
+                        @error('late_fee') <p class="field-error">{{ $message }}</p> @enderror
+                    </div>
+                @endif
                 <button class="btn btn-dark">Simpan pengembalian</button>
             </form>
         </section>
@@ -136,10 +147,16 @@
     @if ($booking->status === 'returned')
         <section class="panel mt-8 p-6" aria-labelledby="kondisi">
             <h2 id="kondisi" class="text-3xl">Hasil cek kondisi</h2>
-            @if ($booking->damageReports->isEmpty())
-                <p class="mt-2">Semua alat kembali dalam kondisi baik. Deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
+            @if ($booking->damageReports->isEmpty() && $booking->late_fee === 0)
+                <p class="mt-2">Semua alat kembali tepat waktu dalam kondisi baik. Deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
             @else
                 <ul class="mt-3 divide-y divide-line">
+                    @if ($booking->late_days > 0)
+                        <li class="flex flex-wrap items-start justify-between gap-3 py-3">
+                            <div><strong>Terlambat {{ $booking->late_days }} hari</strong> <x-status value="pending_payment" label="Denda telat" /></div>
+                            <span class="tabular font-bold">{{ rupiah($booking->late_fee) }}</span>
+                        </li>
+                    @endif
                     @foreach ($booking->damageReports as $report)
                         <li class="flex flex-wrap items-start justify-between gap-3 py-3">
                             <div><strong>{{ $report->qty }}× {{ $report->item?->name }}</strong> <x-status :value="$report->type" :label="$report->typeLabel()" /><p class="text-sm text-pine/80">{{ $report->description }}</p><p class="text-sm text-muted">Dicatat {{ $report->reporter?->name ?? 'staff' }}{{ $report->removed_from_stock ? ', unit ditarik dari stok' : '' }}</p></div>
@@ -148,12 +165,12 @@
                     @endforeach
                 </ul>
                 <dl class="mt-3 max-w-md space-y-1 border-t border-line pt-3">
-                    <div class="flex justify-between"><dt>Total biaya</dt><dd class="tabular">{{ rupiah($booking->damage_total) }}</dd></div>
+                    <div class="flex justify-between"><dt>Total biaya</dt><dd class="tabular">{{ rupiah($booking->totalCharges()) }}</dd></div>
                     <div class="flex justify-between"><dt>Deposit kembali</dt><dd class="tabular">{{ rupiah($booking->deposit_refund) }}</dd></div>
-                    <div class="flex justify-between font-bold"><dt>Tagihan penggantian</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
+                    <div class="flex justify-between font-bold"><dt>Tagihan wajib bayar</dt><dd class="tabular">{{ rupiah($booking->replacement_due) }}</dd></div>
                 </dl>
                 @if ($booking->replacement_status === 'unpaid')
-                    <form method="post" action="{{ route('dashboard.bookings.replacement', $booking->code) }}" class="mt-4" onsubmit="return confirm('Tandai tagihan penggantian sudah dibayar tunai/transfer?')">@csrf<button class="btn btn-dark">Tandai penggantian lunas</button></form>
+                    <form method="post" action="{{ route('dashboard.bookings.replacement', $booking->code) }}" class="mt-4" data-confirm="Tandai tagihan {{ rupiah($booking->replacement_due) }} sudah dibayar tunai/transfer?">@csrf<button class="btn btn-dark">Tandai penggantian lunas</button></form>
                 @endif
             @endif
         </section>

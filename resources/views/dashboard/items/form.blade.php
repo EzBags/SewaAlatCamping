@@ -1,7 +1,7 @@
 <x-layout.dashboard :title="$item->exists ? 'Edit '.$item->name : 'Tambah alat'">
     <x-slot:actions><a href="{{ route('dashboard.items.index') }}" class="link">Daftar alat</a></x-slot:actions>
 
-    <form method="post" action="{{ $item->exists ? route('dashboard.items.update', $item) : route('dashboard.items.store') }}" class="panel max-w-3xl space-y-5 p-6">
+    <form method="post" action="{{ $item->exists ? route('dashboard.items.update', $item) : route('dashboard.items.store') }}" class="panel max-w-3xl space-y-5 p-6" enctype="multipart/form-data">
         @csrf
         @if ($item->exists) @method('put') @endif
 
@@ -17,6 +17,21 @@
             </x-field>
         </div>
         <x-field name="description" label="Deskripsi" type="textarea" rows="3" :value="$item->description" />
+
+        <div class="flex flex-wrap items-start gap-5" x-data="{ preview: null }">
+            <img :src="preview || '{{ $item->exists ? $item->photoUrl() : asset('images/kategori/umum.svg') }}'" alt="Foto {{ $item->name ?: 'alat' }}" class="h-32 w-32 rounded-md border border-line object-cover">
+            <div class="min-w-56 flex-1">
+                <label for="f-photo" class="field-label">Foto alat (opsional)</label>
+                <input id="f-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="input py-2"
+                    @change="preview = $event.target.files[0] ? URL.createObjectURL($event.target.files[0]) : null"
+                    @error('photo') aria-invalid="true" aria-describedby="f-photo-error" @enderror>
+                <p class="field-hint">JPG, PNG, atau WebP, maks. 2 MB, minimal 200 x 200 piksel. Tanpa foto, dipakai ilustrasi kategori.</p>
+                @error('photo') <p id="f-photo-error" class="field-error">{{ $message }}</p> @enderror
+                @if ($item->photo_path)
+                    <label class="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" name="remove_photo" value="1" class="h-5 w-5 accent-pine"> Hapus foto, kembali ke ilustrasi</label>
+                @endif
+            </div>
+        </div>
 
         <div class="grid gap-4 sm:grid-cols-3">
             <x-field name="daily_rate" label="Tarif harian (Rp)" type="number" min="1000" step="500" :value="$item->daily_rate" required />

@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('bewild:setup', function () {
     $this->call('migrate', ['--force' => true]);
 
+    if (! file_exists(public_path('storage'))) {
+        $this->call('storage:link');
+    }
+
     if (User::query()->exists()) {
         $this->info('Data sudah ada, seeder dilewati.');
     } else {

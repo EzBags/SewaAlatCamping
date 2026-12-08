@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 class Item extends Model
 {
     protected $fillable = [
-        'category_id', 'name', 'slug', 'description', 'daily_rate', 'deposit',
+        'category_id', 'name', 'slug', 'description', 'photo_path', 'daily_rate', 'deposit',
         'replacement_cost', 'total_stock', 'out_of_service', 'is_active',
     ];
 
@@ -43,6 +43,19 @@ class Item extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    /** URL foto alat; jika belum diunggah, pakai ilustrasi bawaan sesuai kategori. */
+    public function photoUrl(): string
+    {
+        if ($this->photo_path) {
+            return asset('storage/'.$this->photo_path);
+        }
+
+        $slug = $this->category?->slug;
+        $file = public_path("images/kategori/{$slug}.svg");
+
+        return asset(is_file($file) ? "images/kategori/{$slug}.svg" : 'images/kategori/umum.svg');
     }
 
     /** Unit yang secara fisik layak sewa (belum dikurangi pesanan). */

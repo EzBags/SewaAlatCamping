@@ -62,6 +62,7 @@ Data contoh yang ikut dibuat seeder (kode tetap, mudah untuk demo):
 | `BW-BATAL5` | user demo | Pembatalan **menunggu** | Staff: setujui/tolak pembatalan |
 | `BW-RUSAK7` | user demo | Selesai, ada alat rusak & hilang | User: tagihan penggantian Rp350.000 (bayar sandbox). Selama belum lunas, user demo **tidak bisa membuat reservasi baru** |
 | 2 booking | tamu | Ambil **hari ini** | Staff: "Sewa hari ini", tombol Serahkan alat |
+| `BW-TELAT3` | tamu | Sedang disewa, **telat 2 hari** | Staff: form pengembalian dengan denda keterlambatan |
 | ±85 booking | tamu | Riwayat 12 bulan | Grafik laporan |
 
 > Untuk mencoba reservasi baru sebagai user demo, lunasi dulu tagihan `BW-RUSAK7` di halaman akun, atau reservasi sebagai tamu dengan email lain.
@@ -76,7 +77,7 @@ Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota y
 | | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
 | | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
 | | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |
-| | QA / tester | 37 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
+| | QA / tester | 42 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
 | | DevOps & dokumentasi | Konfigurasi deploy Railway, CI GitHub Actions, README dan dokumen ini |
 
 Linimasa pengerjaan:
@@ -245,7 +246,8 @@ Status yang **menahan stok**: `pending_payment` (≤60 menit), `confirmed`, `pic
 | Pembatalan | Hanya untuk status menunggu bayar/terkonfirmasi, sebelum tanggal ambil lewat; satu pengajuan menunggu per booking |
 | Saran refund | ≥3 hari sebelum ambil: 100% total; 1–2 hari: 50% sewa + deposit penuh; hari H: deposit saja; belum bayar: Rp0. Staff boleh mengubah nominal (maks. total). |
 | Kerusakan | Biaya default: hilang = biaya ganti penuh, rusak = 50% biaya ganti (bisa diubah staff) |
-| Deposit vs kerusakan | Biaya dipotong dari deposit; sisa deposit dikembalikan; kelebihan biaya = tagihan penggantian |
+| Denda telat | Tarif sewa harian booking (sewa ÷ jumlah hari) × hari terlambat. Staff boleh mengubah atau membebaskan (isi 0). |
+| Deposit vs kerusakan | Biaya kerusakan + denda telat dipotong dari deposit; sisa deposit dikembalikan; kelebihannya = tagihan wajib bayar |
 | Wajib ganti | Selama tagihan penggantian belum lunas, akun/email tersebut tidak bisa membuat reservasi baru |
 | Unit ditarik | Unit rusak/hilang bisa ditarik dari stok (`out_of_service`); dikembalikan lewat edit alat setelah diperbaiki |
 
@@ -287,6 +289,7 @@ erDiagram
         bigint id PK
         bigint category_id FK
         string name
+        string photo_path
         int daily_rate
         int deposit
         int replacement_cost
@@ -319,6 +322,8 @@ erDiagram
         int subtotal
         int deposit
         int total
+        int late_days
+        int late_fee
         int damage_total
         int deposit_refund
         int replacement_due
@@ -390,7 +395,7 @@ Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_
 | Grafik | **Chart.js** (dimuat hanya di halaman laporan) | Ringan, bisa di-tree-shake |
 | QR | **bacon/bacon-qr-code** (SVG) | Tanpa ekstensi Imagick, tajam di semua layar |
 | Font | Archivo Variable (self-hosted via `@fontsource`) | Tanpa CDN eksternal, satu keluarga dengan sumbu lebar |
-| Tes | PHPUnit (fitur) | 37 tes alur utama |
+| Tes | PHPUnit (fitur) | 42 tes alur utama |
 | CI | GitHub Actions | Build aset + tes otomatis setiap push |
 | Deploy | Railway (Railpack) + MySQL | Deploy dari GitHub, healthcheck `/up` |
 
@@ -421,6 +426,8 @@ Contoh bug yang ditemukan lewat tes dan diperbaiki: model `User` baru tidak memb
 | Aspek | Penerapan |
 |---|---|
 | Hash password | bcrypt lewat cast `hashed` di model `User`; password minimal 8 karakter berisi huruf dan angka |
+| Lupa password | Token reset bawaan Laravel (berlaku 60 menit, sekali pakai), pesan umum agar email tidak bisa ditebak, throttle 5/menit. Mode demo mengunci 3 akun demo dari reset. |
+| Upload foto | Hanya JPG/PNG/WebP, maks. 2 MB, minimal 200×200 px; foto lama dihapus saat diganti |
 | Validasi input | Semua form divalidasi di server (format tanggal, nomor HP Indonesia, email RFC, rentang angka, panjang teks); validasi di browser hanya bantuan |
 | Proteksi rute | `auth` + `role:...`; pelanggan → 403 di dashboard, staff → 403 di menu admin; akun nonaktif dikeluarkan |
 | Kepemilikan data | Detail booking/pembatalan di akun hanya untuk pemilik (user_id atau email sama), selain itu 404 |
@@ -463,6 +470,9 @@ Fitur bantu pengguna:
 - **Hitung mundur pembayaran**: sisa waktu 60 menit tampil di halaman bayar; tombol bayar mati saat waktu habis.
 - **Salin kode & cetak kartu**: kode booking bisa disalin sekali klik; kartu pengambilan bisa dicetak atau disimpan sebagai PDF (navigasi otomatis disembunyikan saat cetak).
 - **Checklist serah terima tersimpan** di browser pelanggan, tidak hilang saat halaman dimuat ulang.
+- **Foto alat**: staff bisa mengunggah foto; tanpa foto, tampil ilustrasi bawaan per kategori sehingga katalog tidak kosong.
+- **Dialog konfirmasi** bergaya aplikasi (bukan `confirm()` bawaan browser) untuk aksi penting; aksi menghapus memberi fokus awal ke "Batal".
+- **Lupa password** dengan link reset.
 - **Buka booking cepat (staff)**: kolom di Ringkasan menerima kode yang diketik (dengan/tanpa `BW-`) atau hasil scan QR kartu (`BEWILD|BW-…|…`).
 
 ## 11. Deployment
@@ -486,10 +496,13 @@ Fitur bantu pengguna:
    SESSION_DRIVER=database
    CACHE_STORE=database
    LOG_CHANNEL=stderr
+   APP_DEMO=true                 # tampilkan akun demo & link reset di layar; false untuk produksi sungguhan
+   MAIL_MAILER=log               # ganti ke smtp + MAIL_* jika ingin email reset terkirim
    ```
 
 4. `railway.json` sudah mengatur build (Railpack mendeteksi Laravel, menjalankan `composer install` dan `npm run build`), pre-deploy `php artisan bewild:setup` (migrasi + data demo bila database kosong), dan healthcheck `/up`.
-5. Buka **Settings → Networking → Generate Domain**. URL tersebut adalah URL live untuk dikumpulkan.
+5. Foto alat disimpan di `storage/app/public`. Filesystem Railway tidak permanen, jadi tambahkan **Volume** yang di-mount ke `/app/storage/app/public` agar foto tidak hilang saat deploy ulang. `bewild:setup` otomatis membuat symlink `public/storage`.
+6. Buka **Settings → Networking → Generate Domain**. URL tersebut adalah URL live untuk dikumpulkan.
 
 ### Opsi lain: shared hosting / cPanel
 
@@ -523,13 +536,14 @@ Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan 
 php artisan test
 ```
 
-Hasil terakhir: **37 tes, 209 assertion, semua lulus.**
+Hasil terakhir: **42 tes, 245 assertion, semua lulus.**
 
 | Berkas | Yang diuji |
 |---|---|
 | `StockAvailabilityTest` | Booking dalam stok; tolak melebihi stok; tanggal bertumpuk vs tidak; paket memakai stok komponen; unit rusak tidak bisa disewa; booking kedaluwarsa melepas stok; validasi input (tanggal lalu, HP, email, persetujuan, maks 14 hari, pilihan kosong) |
 | `BookingLifecycleTest` | Bayar sandbox; token salah ditolak; cek booking hanya dengan kontak cocok (format HP +62 diterima) dan menampilkan QR + checklist; pembatalan disetujui → cancelled + stok lepas + refund + log; pembatalan ditolak; user lain tidak bisa membatalkan; pengembalian dengan kehilangan → potong deposit + tagihan + unit ditarik + blokir reservasi baru sampai lunas; serah terima sebelum tanggal ditolak; snapshot baris paket |
 | `AuthAndAccessTest` | Buka booking dari kode/scan QR (staff saja); login 3 akun demo; password salah; registrasi meng-hash password dan menautkan booking tamu; tamu dialihkan ke login; user 403 di dashboard; staff 403 di menu admin; admin membuat akun + log; admin tidak bisa menurunkan diri; akun nonaktif dikeluarkan |
+| `AuditFollowUpTest` | Upload, ganti, dan hapus foto alat; tolak berkas bukan gambar/terlalu kecil; denda telat 2 hari dipotong dari deposit dan bisa dibebaskan; alur lupa password (link, token salah ditolak, password berganti); mode demo menampilkan link dan mengunci akun demo |
 | `StockEdgeCaseTest` | Sewa telat kembali tetap menahan stok; booking tidak diambil menjadi no-show otomatis (deposit kembali, pembatalan menggantung ditutup); staff menandai no-show hanya sejak tanggal ambil; stok tidak bisa diturunkan di bawah pesanan aktif; pengajuan batal ditutup saat booking kedaluwarsa |
 | `CatalogManagementTest` | Semua halaman publik 200; CRUD alat + validasi unit rusak ≤ stok; alat dalam paket tidak bisa dihapus; CRUD kategori + cegah duplikat & hapus kategori berisi; CRUD paket; CRUD artikel + HTML mentah dibuang |
 
@@ -563,7 +577,7 @@ resources/views/
   errors/                  403, 404, 419, 429, 500
 routes/web.php             Semua rute, dikelompokkan per peran
 routes/console.php         bewild:setup, bewild:expire-bookings
-tests/Feature/             37 tes fitur
+tests/Feature/             42 tes fitur
 docs/DOKUMENTASI.md        Dokumen ini
 railway.json               Konfigurasi deploy
 ```
@@ -571,6 +585,7 @@ railway.json               Konfigurasi deploy
 ## 15. Batasan dan pengembangan lanjutan
 
 - Pembayaran dan refund hanya simulasi sandbox; integrasi nyata (Midtrans/Xendit) bisa menggantikan `PaymentController::pay` dengan callback webhook.
-- Email konfirmasi belum dikirim; kode booking tampil di layar dan tersimpan di akun.
+- Email belum dikirim sungguhan (`MAIL_MAILER=log`). Kode booking tampil di layar, bisa disalin/dicetak, dan tersimpan di akun. Dalam mode demo, link reset password ditampilkan di layar.
+- Halaman bayar tamu memakai token acak di URL (`?token=`), sehingga bisa tercatat di riwayat browser. Cukup untuk sandbox; untuk produksi sebaiknya diganti sesi bertanda tangan.
 - QR berisi kode booking + potongan hash token (dummy); staff mencocokkan kode di dashboard.
 - Perubahan isi paket memengaruhi perhitungan stok booking aktif yang memakai paket tersebut (diberi peringatan di form).

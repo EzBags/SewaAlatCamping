@@ -11,7 +11,7 @@
                             <td class="tabular text-right">{{ $category->items_count }}</td>
                             <td class="whitespace-nowrap text-right">
                                 <a href="{{ route('dashboard.categories.index', ['edit' => $category->id]) }}" class="btn btn-ghost btn-sm">Edit</a>
-                                <form method="post" action="{{ route('dashboard.categories.destroy', $category) }}" class="inline" onsubmit="return confirm('Hapus kategori {{ $category->name }}?')">@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>
+                                <form method="post" action="{{ route('dashboard.categories.destroy', $category) }}" class="inline" data-confirm="Hapus kategori {{ $category->name }}?" data-confirm-danger>@csrf @method('delete')<button class="btn btn-danger btn-sm">Hapus</button></form>
                             </td>
                         </tr>
                     @empty

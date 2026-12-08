@@ -16,6 +16,13 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Mode demo: menampilkan akun demo di halaman masuk, menampilkan link reset password
+    | di layar (karena email tidak dikirim sungguhan), dan mengunci akun demo dari reset.
+    | Matikan (false) untuk penggunaan sungguhan.
+    */
+    'demo' => (bool) env('APP_DEMO', false),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------

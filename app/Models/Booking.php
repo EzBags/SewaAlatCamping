@@ -45,7 +45,7 @@ class Booking extends Model
         'code', 'access_token', 'user_id', 'contact_name', 'contact_email', 'contact_phone',
         'start_date', 'end_date', 'days', 'status', 'payment_status', 'payment_method',
         'payment_ref', 'paid_at', 'subtotal', 'deposit', 'total', 'notes', 'picked_up_at',
-        'returned_at', 'damage_total', 'deposit_refund', 'replacement_due', 'replacement_status',
+        'returned_at', 'late_days', 'late_fee', 'damage_total', 'deposit_refund', 'replacement_due', 'replacement_status',
     ];
 
     protected $hidden = ['access_token'];
@@ -62,6 +62,8 @@ class Booking extends Model
             'subtotal' => 'integer',
             'deposit' => 'integer',
             'total' => 'integer',
+            'late_days' => 'integer',
+            'late_fee' => 'integer',
             'damage_total' => 'integer',
             'deposit_refund' => 'integer',
             'replacement_due' => 'integer',
@@ -128,6 +130,24 @@ class Booking extends Model
         return in_array($this->status, [self::PENDING_PAYMENT, self::CONFIRMED], true)
             && $this->start_date->gte(today())
             && ! $this->hasPendingCancellation();
+    }
+
+    /** Jumlah hari keterlambatan pengembalian dihitung terhadap hari ini. */
+    public function lateDays(): int
+    {
+        return max(0, (int) $this->end_date->copy()->startOfDay()->diffInDays(today(), false));
+    }
+
+    /** Saran denda: tarif sewa harian booking ini (sewa ÷ hari) untuk setiap hari telat. */
+    public function suggestedLateFee(): int
+    {
+        return $this->lateDays() * (int) round($this->subtotal / max(1, $this->days));
+    }
+
+    /** Total potongan deposit: kerusakan/kehilangan + denda telat. */
+    public function totalCharges(): int
+    {
+        return $this->damage_total + $this->late_fee;
     }
 
     /** Pelanggan tidak datang mengambil alat: biaya sewa hangus, deposit dikembalikan. */

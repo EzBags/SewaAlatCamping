@@ -176,7 +176,7 @@ class BookingService
      *
      * @param  array<int, array{condition:string,qty:int,charge:int,note?:string|null,remove_from_stock?:bool}>  $conditions  item_id => kondisi
      */
-    public function processReturn(Booking $booking, array $conditions): void
+    public function processReturn(Booking $booking, array $conditions, ?int $lateFee = null): void
     {
         if ($booking->status !== Booking::PICKED_UP) {
             throw ValidationException::withMessages(['status' => 'Hanya booking yang sedang disewa yang bisa dikembalikan.']);
@@ -185,7 +185,10 @@ class BookingService
         $booking->load('lines.package.items');
         $usage = $this->stock->bookingUsage($booking);
 
-        DB::transaction(function () use ($booking, $conditions, $usage) {
+        $lateDays = $booking->lateDays();
+        $lateFee = $lateDays > 0 ? max(0, $lateFee ?? $booking->suggestedLateFee()) : 0;
+
+        DB::transaction(function () use ($booking, $conditions, $usage, $lateDays, $lateFee) {
             $damageTotal = 0;
 
             foreach ($conditions as $itemId => $row) {
@@ -215,13 +218,17 @@ class BookingService
                 $damageTotal += $charge;
             }
 
-            $due = max(0, $damageTotal - $booking->deposit);
+            // Kerusakan + denda telat dipotong dari deposit; kelebihannya menjadi tagihan wajib.
+            $charges = $damageTotal + $lateFee;
+            $due = max(0, $charges - $booking->deposit);
 
             $booking->update([
                 'status' => Booking::RETURNED,
                 'returned_at' => now(),
+                'late_days' => $lateDays,
+                'late_fee' => $lateFee,
                 'damage_total' => $damageTotal,
-                'deposit_refund' => max(0, $booking->deposit - $damageTotal),
+                'deposit_refund' => max(0, $booking->deposit - $charges),
                 'replacement_due' => $due,
                 'replacement_status' => $due > 0 ? 'unpaid' : 'none',
             ]);
@@ -230,6 +237,9 @@ class BookingService
         $summary = $booking->damage_total > 0
             ? 'dengan temuan kerusakan/kehilangan '.rupiah($booking->damage_total)
             : 'dalam kondisi baik';
+        if ($booking->late_days > 0) {
+            $summary .= ", telat {$booking->late_days} hari (denda ".rupiah($booking->late_fee).')';
+        }
         ActivityLogger::log('booking.returned', "Menerima pengembalian booking {$booking->code} {$summary}", $booking);
     }
 
