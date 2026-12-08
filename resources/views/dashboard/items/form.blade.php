@@ -19,7 +19,7 @@
         <x-field name="description" label="Deskripsi" type="textarea" rows="3" :value="$item->description" />
 
         <div class="flex flex-wrap items-start gap-5" x-data="{ preview: null }">
-            <img :src="preview || '{{ $item->exists ? $item->photoUrl() : asset('images/kategori/umum.svg') }}'" alt="Foto {{ $item->name ?: 'alat' }}" class="h-32 w-32 rounded-md border border-line object-cover">
+            <img :src="preview || '{{ $item->exists ? $item->photoUrl() : asset('images/kategori/umum.svg') }}'" alt="Foto {{ $item->name ?: 'alat' }}" class="icon-in-dark h-32 w-32 rounded-2xl object-cover">
             <div class="min-w-56 flex-1">
                 <label for="f-photo" class="field-label">Foto alat (opsional)</label>
                 <input id="f-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="input py-2"

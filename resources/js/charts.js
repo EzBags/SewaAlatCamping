@@ -13,24 +13,44 @@ import {
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, LineController, LineElement, PointElement, Tooltip, Legend);
 
-/* Warna mengikuti token desain (lihat resources/css/app.css). */
-const C = {
-    pine: '#1f3a32',
-    moss: '#3b6b4c',
-    sage: '#a8c3ae',
-    blaze: '#b23f14',
-    dusk: '#2c5072',
-    amber: '#c9a227',
-    grid: 'rgba(31, 58, 50, 0.08)',
-    muted: '#5a6e65',
-};
+/* Warna dibaca dari token CSS yang sudah di-resolve, jadi ikut mode terang/gelap. */
+function token(name) {
+    const probe = document.createElement('span');
+    probe.style.color = `var(--color-${name})`;
+    probe.style.display = 'none';
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+}
 
-Chart.defaults.font.family = "'Archivo Variable', system-ui, sans-serif";
-Chart.defaults.font.size = 13;
-Chart.defaults.color = C.muted;
-Chart.defaults.plugins.legend.labels.boxWidth = 12;
-Chart.defaults.plugins.tooltip.backgroundColor = C.pine;
-Chart.defaults.animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 400 };
+function palette() {
+    return {
+        pine: token('pine'),
+        moss: token('moss'),
+        sage: token('sage'),
+        blaze: token('blaze-ink'),
+        dusk: token('dusk'),
+        amber: token('amber'),
+        grid: token('line'),
+        muted: token('muted'),
+        paper: token('paper'),
+    };
+}
+
+let C = palette();
+
+function applyDefaults() {
+    Chart.defaults.font.family = "'Archivo Variable', system-ui, sans-serif";
+    Chart.defaults.font.size = 13;
+    Chart.defaults.color = C.muted;
+    Chart.defaults.borderColor = C.grid;
+    Chart.defaults.plugins.legend.labels.boxWidth = 12;
+    Chart.defaults.plugins.tooltip.backgroundColor = C.pine;
+    Chart.defaults.plugins.tooltip.titleColor = C.paper;
+    Chart.defaults.plugins.tooltip.bodyColor = C.paper;
+    Chart.defaults.animation = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : { duration: 400 };
+}
 
 const rupiah = (n) => 'Rp' + Math.round(n).toLocaleString('id-ID');
 const scale = (extra = {}) => ({
@@ -40,11 +60,11 @@ const scale = (extra = {}) => ({
 });
 
 function rentals(el, d) {
-    new Chart(el, {
+    return new Chart(el, {
         data: {
             labels: d.labels,
             datasets: [
-                { type: 'bar', label: 'Penyewaan', data: d.rentals, backgroundColor: C.sage, borderRadius: 6, yAxisID: 'y' },
+                { type: 'bar', label: 'Penyewaan', data: d.rentals, backgroundColor: C.moss, borderRadius: 6, yAxisID: 'y' },
                 { type: 'line', label: 'Pendapatan sewa', data: d.revenue, borderColor: C.dusk, backgroundColor: C.dusk, tension: 0.3, pointRadius: 3, yAxisID: 'y1' },
             ],
         },
@@ -62,7 +82,7 @@ function rentals(el, d) {
 }
 
 function cancellations(el, d) {
-    new Chart(el, {
+    return new Chart(el, {
         type: 'bar',
         data: {
             labels: d.labels,
@@ -80,7 +100,7 @@ function cancellations(el, d) {
 }
 
 function utilization(el, d) {
-    new Chart(el, {
+    return new Chart(el, {
         type: 'bar',
         data: {
             labels: d.map((r) => r.name),
@@ -96,6 +116,18 @@ function utilization(el, d) {
 }
 
 const data = JSON.parse(document.getElementById('report-data').textContent);
-rentals(document.getElementById('chart-rentals'), data);
-cancellations(document.getElementById('chart-cancellations'), data);
-utilization(document.getElementById('chart-utilization'), data.utilization);
+let charts = [];
+
+function render() {
+    charts.forEach((chart) => chart.destroy());
+    C = palette();
+    applyDefaults();
+    charts = [
+        rentals(document.getElementById('chart-rentals'), data),
+        cancellations(document.getElementById('chart-cancellations'), data),
+        utilization(document.getElementById('chart-utilization'), data.utilization),
+    ];
+}
+
+render();
+window.addEventListener('bewild:colorscheme', render);

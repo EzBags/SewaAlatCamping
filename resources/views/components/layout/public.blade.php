@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $description }}">
-    <meta name="theme-color" content="#f5f8f4">
+    <x-color-scheme-head />
     <title>{{ $title ? $title.' | ' : '' }}BeWild Outdoor</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -36,6 +36,7 @@
             </nav>
 
             <div class="hidden items-center gap-2 lg:flex">
+                <x-theme-toggle />
                 @auth
                     <a href="{{ auth()->user()->isStaff() ? route('dashboard') : route('account.index') }}" class="btn btn-ghost btn-sm">
                         {{ auth()->user()->isStaff() ? 'Dashboard' : 'Akun saya' }}
@@ -46,9 +47,12 @@
                 <a href="{{ route('reservation.create') }}" class="btn btn-primary btn-sm">Reservasi</a>
             </div>
 
-            <button type="button" class="btn btn-ghost btn-sm lg:hidden" @click="open = !open" :aria-expanded="open.toString()" aria-controls="menu-mobile">
+            <div class="flex items-center gap-2 lg:hidden">
+            <x-theme-toggle />
+            <button type="button" class="btn btn-ghost btn-sm" @click="open = !open" :aria-expanded="open.toString()" aria-controls="menu-mobile">
                 <span x-text="open ? 'Tutup' : 'Menu'">Menu</span>
             </button>
+            </div>
         </div>
 
         <nav id="menu-mobile" x-cloak x-show="open" x-transition.opacity aria-label="Navigasi utama (seluler)" class="border-t border-line bg-paper lg:hidden">

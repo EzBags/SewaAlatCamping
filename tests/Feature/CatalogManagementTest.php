@@ -98,4 +98,19 @@ class CatalogManagementTest extends TestCase
         $this->actingAs($this->staff)->delete(route('dashboard.articles.destroy', $article));
         $this->assertModelMissing($article);
     }
+
+    public function test_pages_support_system_color_scheme_and_theme_toggle(): void
+    {
+        foreach (['/', '/katalog', '/masuk'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee('<meta name="color-scheme" content="light dark">', false)
+                ->assertSee("localStorage.getItem('color-scheme')", false)
+                ->assertSee('data-theme-toggle', false)
+                ->assertSee('Ganti ke mode gelap');
+        }
+
+        $this->actingAs($this->staff)->get(route('dashboard'))->assertOk()
+            ->assertSee('<meta name="color-scheme" content="light dark">', false)
+            ->assertSee('data-theme-toggle', false);
+    }
 }

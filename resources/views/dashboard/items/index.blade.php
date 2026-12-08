@@ -14,7 +14,7 @@
             <tbody>
                 @forelse ($items as $item)
                     <tr>
-                        <td class="font-bold"><span class="flex items-center gap-3"><img src="{{ $item->photoUrl() }}" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded border border-line object-cover">{{ $item->name }}</span></td>
+                        <td class="font-bold"><span class="flex items-center gap-3"><img src="{{ $item->photoUrl() }}" alt="" loading="lazy" class="icon-in-dark h-10 w-10 shrink-0 rounded-lg object-cover">{{ $item->name }}</span></td>
                         <td>{{ $item->category->name }}</td>
                         <td class="tabular text-right">{{ rupiah($item->daily_rate) }}</td>
                         <td class="tabular text-right">{{ rupiah($item->deposit) }}</td>

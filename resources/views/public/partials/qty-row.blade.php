@@ -1,7 +1,7 @@
 {{-- Satu baris pilihan alat/paket dengan stepper jumlah dan sisa stok langsung. --}}
 <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4" :class="get('{{ $key }}') > 0 && 'bg-moss-soft/40'">
     @isset($photo)
-        <img src="{{ $photo }}" alt="" loading="lazy" width="56" height="56" class="h-14 w-14 shrink-0 rounded-md border border-line object-cover">
+        <img src="{{ $photo }}" alt="" loading="lazy" width="56" height="56" class="icon-in-dark h-14 w-14 shrink-0 rounded-xl object-cover">
     @endisset
     <div class="min-w-0 flex-1 basis-48">
         <p class="font-bold" id="lbl-{{ $key }}">{{ $name }}</p>

@@ -267,5 +267,44 @@ document.addEventListener(
     true,
 );
 
+/*
+ * Toggle skema warna (pedoman dark-mode-toggle).
+ * Tanpa nilai tersimpan = ikut sistem. Toggle memilih kebalikan tema yang sedang TAMPIL;
+ * jika hasilnya sama dengan tema sistem, pilihan dihapus sehingga situs kembali mengikuti sistem.
+ */
+const SCHEME_KEY = 'color-scheme';
+const schemeMeta = document.querySelector('meta[name="color-scheme"]');
+const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function renderedScheme() {
+    const pinned = schemeMeta?.content;
+    if (pinned === 'light' || pinned === 'dark') return pinned;
+    return systemDark.matches ? 'dark' : 'light';
+}
+
+function applyScheme(value) {
+    if (schemeMeta) schemeMeta.content = value === 'light' || value === 'dark' ? value : 'light dark';
+    window.dispatchEvent(new CustomEvent('bewild:colorscheme', { detail: renderedScheme() }));
+}
+
+document.addEventListener('click', (event) => {
+    if (!event.target.closest('[data-theme-toggle]')) return;
+    const target = renderedScheme() === 'dark' ? 'light' : 'dark';
+    const system = systemDark.matches ? 'dark' : 'light';
+    try {
+        if (target === system) localStorage.removeItem(SCHEME_KEY);
+        else localStorage.setItem(SCHEME_KEY, target);
+    } catch (e) {
+        // Penyimpanan diblokir: tema tetap diganti untuk halaman ini.
+    }
+    applyScheme(target === system ? null : target);
+});
+
+// Sinkron dengan tab lain dan dengan perubahan tema sistem.
+window.addEventListener('storage', (event) => {
+    if (event.key === SCHEME_KEY) applyScheme(event.newValue);
+});
+systemDark.addEventListener('change', () => applyScheme(schemeMeta?.content));
+
 window.Alpine = Alpine;
 Alpine.start();

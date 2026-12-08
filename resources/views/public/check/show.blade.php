@@ -46,7 +46,7 @@
                     </dl>
 
                     <div class="mt-8 flex items-center gap-5">
-                        <div class="rounded-2xl border border-line bg-paper p-2 [&_svg]:h-36 [&_svg]:w-36" role="img" aria-label="QR kode booking {{ $booking->code }}">{!! $qr !!}</div>
+                        <div class="rounded-2xl border border-line bg-white p-2 [&_svg]:h-36 [&_svg]:w-36" role="img" aria-label="QR kode booking {{ $booking->code }}">{!! $qr !!}</div>
                         <p class="text-sm text-muted">QR dummy berisi kode booking.<br>Basecamp: Jl. Kaliurang Km 12,5.<br>Datang sesuai tanggal ambil, pukul 06.00–21.00.</p>
                     </div>
                 </div>

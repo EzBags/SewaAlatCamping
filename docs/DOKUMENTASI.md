@@ -77,7 +77,7 @@ Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota y
 | | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
 | | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
 | | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |
-| | QA / tester | 43 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
+| | QA / tester | 44 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
 | | DevOps & dokumentasi | Konfigurasi deploy Railway, CI GitHub Actions, README dan dokumen ini |
 
 Linimasa pengerjaan:
@@ -395,7 +395,7 @@ Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_
 | Grafik | **Chart.js** (dimuat hanya di halaman laporan) | Ringan, bisa di-tree-shake |
 | QR | **bacon/bacon-qr-code** (SVG) | Tanpa ekstensi Imagick, tajam di semua layar |
 | Font | Archivo Variable (self-hosted via `@fontsource`) | Tanpa CDN eksternal, satu keluarga dengan sumbu lebar |
-| Tes | PHPUnit (fitur) | 43 tes alur utama |
+| Tes | PHPUnit (fitur) | 44 tes alur utama |
 | CI | GitHub Actions | Build aset + tes otomatis setiap push |
 | Deploy | Railway (Railpack) + MySQL | Deploy dari GitHub, healthcheck `/up` |
 
@@ -457,6 +457,20 @@ Contoh bug yang ditemukan lewat tes dan diperbaiki: model `User` baru tidak memb
 
 Tipografi: **Archivo** variabel, satu keluarga. Judul berbobot 650 dengan lebar 90% (lebih ringan dari versi awal), ukuran cair memakai `clamp()` dengan batas atas kurang dari 2,5x batas bawah agar zoom 200% tetap berfungsi. Paragraf memakai `text-wrap: pretty`, judul `text-wrap: balance`. Sudut membulat lembut (panel 16 px, tombol pil).
 
+**Mode gelap "Malam di camp".** Mengikuti tema perangkat secara default; pengguna bisa mengganti lewat tombol bulan/matahari di header dan sidebar dashboard. Toggle dua keadaan sesuai pedoman: memilih kebalikan tema yang sedang tampil, dan bila sama dengan tema sistem pilihan dihapus sehingga situs kembali mengikuti sistem. Pilihan disimpan di `localStorage`, diterapkan oleh skrip inline kecil di `<head>` agar tidak ada kedipan tema salah, dan tersinkron antar tab.
+
+| Token | Terang | Gelap |
+|---|---|---|
+| Latar | `#F5F8F4` | `#0F1A17` |
+| Permukaan | `#FFFFFF` | `#1A2B25` |
+| Teks utama | `#1F3A32` | `#E4EDE6` (14,9:1) |
+| Teks redup | `#5A6E65` | `#9AAEA4` (7,6:1) |
+| Tindakan utama | `#3B6B4C` + teks putih | `#8CC09A` + teks gelap (8,6:1) |
+| Tautan & fokus | `#2C5072` | `#8FB8DE` |
+| Galat | `#B23F14` | `#FF9C7A` |
+
+Cara kerja: setiap token warna memakai `light-dark()`, jadi seluruh komponen ikut berganti tanpa kelas khusus. Untuk browser lama, Lightning CSS (bawaan Tailwind 4) menambahkan polyfill otomatis, ditambah blok `@supports not` berbasis `prefers-color-scheme`. Hal khusus: QR kartu pengambilan selalu putih agar terbaca scanner, hasil cetak selalu terang, foto sedikit diredupkan dan ilustrasi alat dibalik warnanya saat gelap, grafik laporan membaca warna dari token dan digambar ulang saat tema berganti. Audit otomatis axe-core (kontras, label, nama tombol, alt gambar) lolos di 14 halaman utama pada kedua tema.
+
 **Foto.** Semua foto diambil dari Unsplash (Unsplash License: bebas dipakai, termasuk komersial, tanpa wajib atribusi), diunduh dari CDN resmi `images.unsplash.com` dalam format WebP dan disimpan di `public/images/foto`. Foto hero dimuat dengan `fetchpriority="high"`; foto lain di bawah layar memakai `loading="lazy"`.
 
 | Berkas | ID foto Unsplash | Dipakai di |
@@ -477,7 +491,7 @@ Tipografi: **Archivo** variabel, satu keluarga. Judul berbobot 650 dengan lebar 
 
 Staff tetap bisa mengunggah foto sendiri untuk alat dan sampul artikel lewat dashboard.
 
-**Pedoman web modern.** Pengerjaan UI mengikuti skill `modern-web-guidance` di `.agents/skills/` (pedoman `optimize-image-priority`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `typography`, dan `visual-effects`): prioritas gambar LCP, `<dialog>` native dengan fokus awal di aksi aman, pencegahan gulir halaman di balik dialog, tipografi cair, dan gradien di ruang warna OKLab dengan fallback.
+**Pedoman web modern.** Pengerjaan UI mengikuti skill `modern-web-guidance` di `.agents/skills/` (pedoman `optimize-image-priority`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `typography`, `visual-effects`, `dark-mode`, `dark-mode-toggle`, dan `color`): prioritas gambar LCP, `<dialog>` native dengan fokus awal di aksi aman, pencegahan gulir halaman di balik dialog, tipografi cair, dan gradien di ruang warna OKLab dengan fallback.
 
 Aksesibilitas dasar:
 
@@ -561,7 +575,7 @@ Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan 
 php artisan test
 ```
 
-Hasil terakhir: **43 tes, 251 assertion, semua lulus.**
+Hasil terakhir: **44 tes, 269 assertion, semua lulus.**
 
 | Berkas | Yang diuji |
 |---|---|
@@ -602,7 +616,7 @@ resources/views/
   errors/                  403, 404, 419, 429, 500
 routes/web.php             Semua rute, dikelompokkan per peran
 routes/console.php         bewild:setup, bewild:expire-bookings
-tests/Feature/             43 tes fitur
+tests/Feature/             44 tes fitur
 docs/DOKUMENTASI.md        Dokumen ini
 railway.json               Konfigurasi deploy
 ```

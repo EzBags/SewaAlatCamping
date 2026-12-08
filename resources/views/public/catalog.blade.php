@@ -9,17 +9,17 @@
         </div>
 
         <nav aria-label="Filter kategori" class="mt-8 flex flex-wrap gap-2">
-            <a href="{{ route('catalog') }}" @class(['rounded-full border px-4 py-2 font-bold', 'border-moss bg-moss text-white' => ! $activeCategory, 'border-line bg-paper hover:border-moss' => $activeCategory]) @if (! $activeCategory) aria-current="page" @endif>Semua</a>
+            <a href="{{ route('catalog') }}" @class(['rounded-full border px-4 py-2 font-bold', 'border-moss bg-moss text-on-moss' => ! $activeCategory, 'border-line bg-paper hover:border-moss' => $activeCategory]) @if (! $activeCategory) aria-current="page" @endif>Semua</a>
             @foreach ($categories as $category)
                 @php $on = $activeCategory?->is($category); @endphp
-                <a href="{{ route('catalog', ['kategori' => $category->slug]) }}" @class(['rounded-full border px-4 py-2 font-bold', 'border-moss bg-moss text-white' => $on, 'border-line bg-paper hover:border-moss' => ! $on]) @if ($on) aria-current="page" @endif>{{ $category->name }}</a>
+                <a href="{{ route('catalog', ['kategori' => $category->slug]) }}" @class(['rounded-full border px-4 py-2 font-bold', 'border-moss bg-moss text-on-moss' => $on, 'border-line bg-paper hover:border-moss' => ! $on]) @if ($on) aria-current="page" @endif>{{ $category->name }}</a>
             @endforeach
         </nav>
 
         <ul class="mt-8 divide-y divide-line border-y border-line">
             @forelse ($items as $item)
                 <li class="grid gap-4 py-6 sm:grid-cols-[112px_1fr_auto] sm:items-center sm:gap-8">
-                    <img src="{{ $item->photoUrl() }}" alt="{{ $item->name }}" loading="lazy" width="112" height="112" class="h-28 w-28 rounded-2xl object-cover">
+                    <img src="{{ $item->photoUrl() }}" alt="{{ $item->name }}" loading="lazy" width="112" height="112" class="icon-in-dark h-28 w-28 rounded-2xl object-cover">
                     <div>
                         <p class="text-sm font-bold text-moss">{{ $item->category->name }}</p>
                         <h2 class="mt-0.5 text-3xl">{{ $item->name }}</h2>

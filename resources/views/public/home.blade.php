@@ -5,8 +5,8 @@
              srcset="{{ asset('images/foto/hero-1280.webp') }} 1280w, {{ asset('images/foto/hero-2000.webp') }} 2000w"
              sizes="100vw" width="2000" height="1333" fetchpriority="high"
              alt="Tenda di padang rumput di atas lautan awan saat pagi"
-             class="absolute inset-0 -z-10 h-full w-full object-cover object-[60%_55%]">
-        <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom var(--in-oklab), rgb(245 248 244 / 0.94) 0%, rgb(245 248 244 / 0.82) 36%, rgb(245 248 244 / 0) 66%)"></div>
+             class="dim-in-dark absolute inset-0 -z-10 h-full w-full object-cover object-[60%_55%]">
+        <div class="absolute inset-0 -z-10" style="background: linear-gradient(to bottom var(--in-oklab), color-mix(in oklab, var(--color-mist) 94%, transparent) 0%, color-mix(in oklab, var(--color-mist) 82%, transparent) 36%, transparent 66%)"></div>
 
         <div class="mx-auto max-w-6xl px-4 pt-14 sm:px-6 md:pt-20">
             <p class="inline-flex items-center gap-2 rounded-full bg-paper/80 px-3 py-1 text-sm font-medium text-pine-soft backdrop-blur">
@@ -18,7 +18,7 @@
 
         <div class="mx-auto max-w-6xl px-4 pb-6 pt-48 sm:px-6 md:pt-64">
             <form action="{{ route('reservation.create') }}" method="get" x-data="{ mulai: '{{ today()->addDay()->toDateString() }}', selesai: '{{ today()->addDays(2)->toDateString() }}' }"
-                  class="panel max-w-2xl border-white/60 bg-paper/90 p-5 shadow-[0_1px_2px_rgb(31_58_50/0.06),0_24px_48px_-24px_rgb(31_58_50/0.35)] backdrop-blur sm:p-6">
+                  class="panel max-w-2xl bg-paper/90 p-5 shadow-[0_1px_2px_rgb(31_58_50/0.06),0_24px_48px_-24px_rgb(31_58_50/0.35)] backdrop-blur sm:p-6">
                 <h2 class="text-2xl">Cek stok untuk tanggalmu</h2>
                 <div class="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                     <div>
@@ -155,7 +155,7 @@
                     <div><dt class="font-semibold">Email</dt><dd><a href="mailto:halo@bewild.test" class="link">halo@bewild.test</a></dd></div>
                 </dl>
             </div>
-            <img src="{{ asset('images/foto/basecamp.webp') }}" alt="Pondok kayu dengan hammock di tengah hutan pinus" loading="lazy" width="1000" height="700" class="h-full min-h-72 w-full object-cover">
+            <img src="{{ asset('images/foto/basecamp.webp') }}" alt="Pondok kayu dengan hammock di tengah hutan pinus" loading="lazy" width="1000" height="700" class="dim-in-dark h-full min-h-72 w-full object-cover">
         </div>
     </section>
 </x-layout.public>

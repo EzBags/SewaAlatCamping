@@ -30,6 +30,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
+    <x-color-scheme-head />
     <title>{{ $title }} | Dashboard BeWild</title>
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -41,13 +42,16 @@
         {{-- Bilah atas seluler --}}
         <div class="flex items-center justify-between border-b border-line bg-paper px-4 py-3 lg:hidden">
             <a href="{{ route('dashboard') }}"><x-logo /></a>
+            <div class="flex items-center gap-2">
+            <x-theme-toggle />
             <button type="button" class="btn btn-ghost btn-sm" @click="nav = !nav" :aria-expanded="nav.toString()" aria-controls="sidebar">
                 <span x-text="nav ? 'Tutup' : 'Menu'">Menu</span>
             </button>
+            </div>
         </div>
 
         <aside id="sidebar" class="border-r border-line bg-paper text-pine lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto" :class="nav ? 'block' : 'hidden'">
-            <div class="hidden px-6 pb-2 pt-6 lg:block"><a href="{{ route('dashboard') }}"><x-logo /></a></div>
+            <div class="hidden items-center justify-between px-6 pb-2 pt-5 lg:flex"><a href="{{ route('dashboard') }}"><x-logo /></a><x-theme-toggle /></div>
             <nav aria-label="Menu dashboard" class="px-3 py-4">
                 @foreach ($groups as $label => $links)
                     <p class="mt-5 px-3 text-sm font-medium text-muted first:mt-0">{{ $label }}</p>
@@ -58,7 +62,7 @@
                                    class="flex items-center justify-between rounded-full px-3.5 py-2 font-medium {{ $link[2] ? 'bg-moss-soft text-moss-deep' : 'text-pine-soft hover:bg-mist' }}">
                                     {{ $link[0] }}
                                     @if (! empty($link[3]))
-                                        <span class="rounded-full bg-blaze px-2 text-sm text-pine" aria-label="{{ $link[3] }} menunggu">{{ $link[3] }}</span>
+                                        <span class="rounded-full bg-blaze px-2 text-sm font-semibold text-on-blaze" aria-label="{{ $link[3] }} menunggu">{{ $link[3] }}</span>
                                     @endif
                                 </a>
                             </li>

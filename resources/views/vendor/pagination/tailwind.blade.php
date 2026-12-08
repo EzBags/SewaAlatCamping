@@ -23,7 +23,7 @@
                     @foreach ($element as $page => $url)
                         <li class="hidden sm:block">
                             @if ($page == $paginator->currentPage())
-                                <span aria-current="page" class="btn btn-sm tabular bg-moss text-white">{{ $page }}</span>
+                                <span aria-current="page" class="btn btn-sm tabular bg-moss text-on-moss">{{ $page }}</span>
                             @else
                                 <a href="{{ $url }}" class="btn btn-ghost btn-sm tabular" aria-label="Ke halaman {{ $page }}">{{ $page }}</a>
                             @endif

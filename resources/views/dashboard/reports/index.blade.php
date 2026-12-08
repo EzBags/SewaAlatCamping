@@ -4,7 +4,7 @@
         <nav aria-label="Periode" class="flex rounded-md border border-line bg-paper p-1">
             @foreach (['bulan' => '12 bulan', 'minggu' => '12 minggu'] as $value => $label)
                 <a href="{{ route('dashboard.reports.index', ['periode' => $value]) }}" @if ($period === $value) aria-current="page" @endif
-                   @class(['rounded px-3 py-1.5 font-bold', 'bg-moss text-white' => $period === $value, 'text-pine-soft hover:bg-mist' => $period !== $value])>{{ $label }}</a>
+                   @class(['rounded px-3 py-1.5 font-bold', 'bg-moss text-on-moss' => $period === $value, 'text-pine-soft hover:bg-mist' => $period !== $value])>{{ $label }}</a>
             @endforeach
         </nav>
     </x-slot:actions>
