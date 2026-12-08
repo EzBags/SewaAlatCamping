@@ -7,8 +7,10 @@ Web aplikasi full-stack (pelanggan, staff, admin) berbasis Laravel 13.
 |---|---|
 | Nama produk | BeWild Outdoor |
 | Jenis layanan | Persewaan alat camping (tenda, alat tidur, alat masak, carrier, penerangan, perabot kemah). Sesuai tugas Kelas A, cakupannya hanya reservasi alat camping, tanpa glamping. |
-| Anggota | 1 orang (lihat [bagian 3](#3-pembagian-kerja-jobdesk)) |
-| Repositori | `ezbags/sewaalatcamping` |
+| Kelas | A (fokus persewaan alat camping) |
+| Anggota | Khoirul Bagus Wicaksono (K3524077), dikerjakan sendiri, lihat [bagian 3](#3-pembagian-kerja-jobdesk) |
+| Repositori | https://github.com/EzBags/SewaAlatCamping |
+| Branch dinilai | `main` |
 | URL live | *diisi setelah deploy, lihat [bagian 11](#11-deployment)* |
 
 ---
@@ -69,11 +71,11 @@ Data contoh yang ikut dibuat seeder (kode tetap, mudah untuk demo):
 
 ## 3. Pembagian kerja (jobdesk)
 
-Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota yang sama. Pembagian di bawah menunjukkan area tanggung jawab dan urutan pengerjaan.
+Proyek dikerjakan **oleh satu orang, Khoirul Bagus Wicaksono (K3524077)**, sehingga seluruh peran dipegang anggota yang sama. Pembagian di bawah menunjukkan area tanggung jawab dan urutan pengerjaan.
 
 | Anggota | Peran | Tanggung jawab |
 |---|---|---|
-| *[Nama Anda] – [NIM]* | Project manager & analis | Analisis kebutuhan, perancangan proses bisnis, diagram alur, prioritas fitur |
+| Khoirul Bagus Wicaksono (K3524077) | Project manager & analis | Analisis kebutuhan, perancangan proses bisnis, diagram alur, prioritas fitur |
 | | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
 | | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
 | | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |

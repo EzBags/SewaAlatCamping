@@ -4,6 +4,8 @@ Aplikasi manajemen reservasi persewaan alat camping: katalog dan paket, reservas
 
 Dibangun dengan **Laravel 13**, Blade, Tailwind CSS 4, Alpine.js, Chart.js, dan MySQL.
 
+Dikerjakan oleh **Khoirul Bagus Wicaksono (K3524077)**, Kelas A. Branch yang dinilai: `main`.
+
 **Dokumentasi lengkap** (proses bisnis, diagram, ERD, jobdesk, deployment): [`docs/DOKUMENTASI.md`](docs/DOKUMENTASI.md) · versi PDF: [`docs/DOKUMENTASI.pdf`](docs/DOKUMENTASI.pdf)
 
 ## Akun demo
