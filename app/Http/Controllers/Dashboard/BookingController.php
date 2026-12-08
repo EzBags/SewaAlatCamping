@@ -36,6 +36,28 @@ class BookingController extends Controller
         return view('dashboard.bookings.index', compact('bookings', 'status', 'search'));
     }
 
+    /**
+     * Buka booking langsung dari kode. Menerima kode yang diketik (dengan/tanpa "BW-")
+     * atau isi QR kartu pengambilan ("BEWILD|BW-XXXXXX|...") dari pemindai.
+     */
+    public function find(Request $request): RedirectResponse
+    {
+        $input = strtoupper(trim((string) $request->query('kode')));
+        $parts = explode('|', $input);
+        $code = count($parts) >= 2 ? $parts[1] : $parts[0];
+        $code = preg_replace('/[^A-Z0-9-]/', '', $code);
+        if ($code !== '' && ! str_starts_with($code, 'BW-')) {
+            $code = 'BW-'.$code;
+        }
+
+        if ($code !== '' && Booking::where('code', $code)->exists()) {
+            return redirect()->route('dashboard.bookings.show', $code);
+        }
+
+        return redirect()->route('dashboard.bookings.index', ['q' => $input])
+            ->withErrors(['status' => "Kode {$code} tidak ditemukan. Periksa lagi atau cari dengan nama/HP pemesan."]);
+    }
+
     public function show(Booking $booking, StockService $stock): View
     {
         $booking->load(['lines.package.items', 'cancellations.handler', 'damageReports.item', 'damageReports.reporter', 'user']);

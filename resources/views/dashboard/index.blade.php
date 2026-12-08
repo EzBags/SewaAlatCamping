@@ -1,6 +1,14 @@
 <x-layout.dashboard title="Ringkasan hari ini">
     <x-slot:actions><p class="text-muted">{{ tanggal(today(), 'l, j F Y') }}</p></x-slot:actions>
 
+    <form method="get" action="{{ route('dashboard.bookings.find') }}" role="search" class="panel mb-6 flex flex-wrap items-end gap-3 p-4">
+        <div class="min-w-56 flex-1">
+            <label for="kode" class="field-label">Buka booking dari kode atau scan QR</label>
+            <input id="kode" name="kode" class="input tabular uppercase" placeholder="BW-XXXXXX" autocomplete="off" autofocus required>
+        </div>
+        <button class="btn btn-dark">Buka booking</button>
+    </form>
+
     <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
             ['Menunggu diambil', $pickupsToday->count().' booking', route('dashboard.bookings.index', ['status' => 'confirmed'])],

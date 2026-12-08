@@ -15,11 +15,19 @@
         <x-flash />
 
         @if ($ready)
-            <h1 class="text-5xl sm:text-6xl">Kartu pengambilan alat</h1>
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <h1 class="text-5xl sm:text-6xl">Kartu pengambilan alat</h1>
+                <div class="no-print flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-ghost btn-sm" x-data="copyText('{{ $booking->code }}')" @click="copy()">
+                        <span x-text="copied ? 'Kode tersalin' : 'Salin kode'">Salin kode</span>
+                    </button>
+                    <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Cetak / simpan PDF</button>
+                </div>
+            </div>
             <p class="mt-3 max-w-2xl text-lg text-pine/80">Tunjukkan kartu ini di basecamp BeWild. Staff akan memindai QR, lalu memeriksa alat bersamamu sesuai checklist serah terima.</p>
 
             {{-- Kartu berbentuk label alat (gear tag): elemen khas BeWild --}}
-            <article class="relative mt-10 grid overflow-hidden rounded-[18px] bg-pine text-mist shadow-[0_30px_60px_-30px_rgba(21,48,42,.7)] md:grid-cols-[1.15fr_1fr]" aria-label="Kartu pengambilan {{ $booking->code }}">
+            <article class="print-avoid-break relative mt-10 grid overflow-hidden rounded-[18px] bg-pine text-mist shadow-[0_30px_60px_-30px_rgba(21,48,42,.7)] md:grid-cols-[1.15fr_1fr]" aria-label="Kartu pengambilan {{ $booking->code }}">
                 <div class="relative p-7 sm:p-9">
                     <span class="absolute left-7 top-7 h-5 w-5 rounded-full border-4 border-mist/30 bg-mist sm:left-9 sm:top-9" aria-hidden="true"></span>
                     <div class="flex items-start justify-between gap-4 pl-10">

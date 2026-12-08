@@ -153,5 +153,50 @@ Alpine.data('handoverChecklist', (code) => ({
     },
 }));
 
+/** Tombol salin teks (kode booking). Ada cadangan untuk browser/HTTP yang tidak mendukung Clipboard API. */
+Alpine.data('copyText', (text) => ({
+    copied: false,
+    async copy() {
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch (e) {
+            const area = document.createElement('textarea');
+            area.value = text;
+            area.setAttribute('readonly', '');
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            area.remove();
+        }
+        this.copied = true;
+        setTimeout(() => (this.copied = false), 2000);
+    },
+}));
+
+/** Hitung mundur batas bayar. Saat habis, tombol bayar dimatikan dan halaman meminta muat ulang. */
+Alpine.data('countdown', (deadlineIso) => ({
+    left: 0,
+    timer: null,
+    init() {
+        const deadline = new Date(deadlineIso).getTime();
+        const tick = () => {
+            this.left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+            if (this.left === 0) clearInterval(this.timer);
+        };
+        tick();
+        this.timer = setInterval(tick, 1000);
+    },
+    get expired() {
+        return this.left === 0;
+    },
+    get label() {
+        const m = String(Math.floor(this.left / 60)).padStart(2, '0');
+        const s = String(this.left % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

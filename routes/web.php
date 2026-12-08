@@ -72,6 +72,7 @@ Route::middleware(['auth', 'role:staff,admin'])->prefix('dashboard')->name('dash
 
     Route::name('.')->group(function () {
         Route::get('/booking', [Dashboard\BookingController::class, 'index'])->name('bookings.index');
+        Route::get('/cari-kode', [Dashboard\BookingController::class, 'find'])->name('bookings.find');
         Route::get('/booking/{booking:code}', [Dashboard\BookingController::class, 'show'])->name('bookings.show');
         Route::post('/booking/{booking:code}/ambil', [Dashboard\BookingController::class, 'pickup'])->name('bookings.pickup');
         Route::post('/booking/{booking:code}/tidak-diambil', [Dashboard\BookingController::class, 'noShow'])->name('bookings.no-show');

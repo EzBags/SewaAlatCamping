@@ -18,7 +18,7 @@
 @endphp
 
 <x-layout.public title="Reservasi alat camping">
-    <div class="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+    <div class="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 lg:pb-0">
         <h1 class="text-6xl sm:text-7xl">Reservasi</h1>
         <p class="mt-3 max-w-2xl text-lg text-pine/80">Pilih tanggal dulu, sisa stok di bawah akan menyesuaikan. @guest Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a> agar riwayat sewa tersimpan. @endguest</p>
 
@@ -82,7 +82,7 @@
             </div>
 
             {{-- Ringkasan --}}
-            <aside class="panel p-5 lg:sticky lg:top-6" aria-labelledby="ringkasan">
+            <aside id="panel-ringkasan" class="panel scroll-mt-4 p-5 lg:sticky lg:top-6" aria-labelledby="ringkasan">
                 <h2 id="ringkasan" class="text-3xl">Ringkasan</h2>
                 <p class="mt-1 text-sm text-muted"><span x-text="tanggal(start)"></span> sampai <span x-text="tanggal(end)"></span>, <span x-text="days"></span> hari</p>
 
@@ -113,6 +113,18 @@
                 <button class="btn btn-primary mt-5 w-full" :disabled="lines.length === 0 || shortages.length > 0 || !!dateError || loading">Lanjut ke pembayaran</button>
                 <p class="mt-2 text-center text-sm text-muted">Stok ditahan 60 menit setelah reservasi dibuat.</p>
             </aside>
+
+            {{-- Bar total untuk layar kecil: ringkasan ada di bawah daftar alat yang panjang --}}
+            <div x-show="lines.length" x-cloak class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 px-4 py-3 shadow-[0_-8px_24px_-16px_rgba(21,48,42,.5)] backdrop-blur lg:hidden">
+                <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
+                    <p class="leading-tight" aria-live="polite">
+                        <span class="text-sm text-muted"><span x-text="lines.length"></span> pilihan, <span x-text="days"></span> hari</span><br>
+                        <span class="tabular text-lg font-bold" x-text="rupiah(subtotal + deposit)"></span>
+                        <span x-show="shortages.length" class="block text-sm font-bold text-blaze-ink">Stok tidak cukup</span>
+                    </p>
+                    <a href="#panel-ringkasan" class="btn btn-primary">Lihat ringkasan</a>
+                </div>
+            </div>
         </form>
     </div>
 </x-layout.public>

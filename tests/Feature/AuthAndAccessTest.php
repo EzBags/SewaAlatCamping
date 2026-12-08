@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
@@ -92,5 +93,21 @@ class AuthAndAccessTest extends TestCase
     {
         $this->staff->update(['is_active' => false]);
         $this->actingAs($this->staff)->get(route('dashboard'))->assertRedirect(route('login'));
+    }
+
+    public function test_staff_can_open_booking_from_code_or_qr_payload(): void
+    {
+        $booking = Booking::create([
+            'code' => 'BW-ABC234', 'access_token' => 'token', 'contact_name' => 'Uji', 'contact_email' => 'uji@contoh.id',
+            'contact_phone' => '081200000000', 'start_date' => today()->toDateString(), 'end_date' => today()->toDateString(),
+            'days' => 1, 'status' => 'confirmed', 'payment_status' => 'paid', 'subtotal' => 0, 'deposit' => 0, 'total' => 0,
+        ]);
+        $show = route('dashboard.bookings.show', $booking->code);
+
+        $this->actingAs($this->staff)->get(route('dashboard.bookings.find', ['kode' => 'bw-abc234']))->assertRedirect($show);
+        $this->actingAs($this->staff)->get(route('dashboard.bookings.find', ['kode' => 'ABC234']))->assertRedirect($show);
+        $this->actingAs($this->staff)->get(route('dashboard.bookings.find', ['kode' => 'BEWILD|BW-ABC234|a1b2c3']))->assertRedirect($show);
+        $this->actingAs($this->staff)->get(route('dashboard.bookings.find', ['kode' => 'BW-ZZZ999']))->assertSessionHasErrors('status');
+        $this->actingAs($this->customer)->get(route('dashboard.bookings.find', ['kode' => 'BW-ABC234']))->assertForbidden();
     }
 }

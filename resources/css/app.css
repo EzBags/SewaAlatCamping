@@ -209,3 +209,25 @@
         opacity: 0.6;
     }
 }
+
+/* Cetak kartu pengambilan: sembunyikan navigasi, pertahankan warna kartu. */
+@media print {
+    body > header,
+    body > footer,
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .print-avoid-break {
+        break-inside: avoid;
+    }
+}

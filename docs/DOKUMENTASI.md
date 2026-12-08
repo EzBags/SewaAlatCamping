@@ -76,7 +76,7 @@ Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota y
 | | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
 | | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
 | | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |
-| | QA / tester | 36 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
+| | QA / tester | 37 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
 | | DevOps & dokumentasi | Konfigurasi deploy Railway, CI GitHub Actions, README dan dokumen ini |
 
 Linimasa pengerjaan:
@@ -390,7 +390,7 @@ Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_
 | Grafik | **Chart.js** (dimuat hanya di halaman laporan) | Ringan, bisa di-tree-shake |
 | QR | **bacon/bacon-qr-code** (SVG) | Tanpa ekstensi Imagick, tajam di semua layar |
 | Font | Archivo Variable (self-hosted via `@fontsource`) | Tanpa CDN eksternal, satu keluarga dengan sumbu lebar |
-| Tes | PHPUnit (fitur) | 36 tes alur utama |
+| Tes | PHPUnit (fitur) | 37 tes alur utama |
 | CI | GitHub Actions | Build aset + tes otomatis setiap push |
 | Deploy | Railway (Railpack) + MySQL | Deploy dari GitHub, healthcheck `/up` |
 
@@ -457,6 +457,14 @@ Aksesibilitas dasar:
 - Target sentuh minimal 44 px; `prefers-reduced-motion` dihormati.
 - Responsif dari 360 px sampai desktop; tabel lebar bisa digeser horizontal di dalam panel.
 
+Fitur bantu pengguna:
+
+- **Bar total di HP**: di form reservasi, total biaya dan tombol ke ringkasan selalu terlihat di bawah layar.
+- **Hitung mundur pembayaran**: sisa waktu 60 menit tampil di halaman bayar; tombol bayar mati saat waktu habis.
+- **Salin kode & cetak kartu**: kode booking bisa disalin sekali klik; kartu pengambilan bisa dicetak atau disimpan sebagai PDF (navigasi otomatis disembunyikan saat cetak).
+- **Checklist serah terima tersimpan** di browser pelanggan, tidak hilang saat halaman dimuat ulang.
+- **Buka booking cepat (staff)**: kolom di Ringkasan menerima kode yang diketik (dengan/tanpa `BW-`) atau hasil scan QR kartu (`BEWILD|BW-…|…`).
+
 ## 11. Deployment
 
 ### Opsi utama: Railway (gratis/trial, deploy dari GitHub)
@@ -515,13 +523,13 @@ Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan 
 php artisan test
 ```
 
-Hasil terakhir: **36 tes, 200 assertion, semua lulus.**
+Hasil terakhir: **37 tes, 209 assertion, semua lulus.**
 
 | Berkas | Yang diuji |
 |---|---|
 | `StockAvailabilityTest` | Booking dalam stok; tolak melebihi stok; tanggal bertumpuk vs tidak; paket memakai stok komponen; unit rusak tidak bisa disewa; booking kedaluwarsa melepas stok; validasi input (tanggal lalu, HP, email, persetujuan, maks 14 hari, pilihan kosong) |
 | `BookingLifecycleTest` | Bayar sandbox; token salah ditolak; cek booking hanya dengan kontak cocok (format HP +62 diterima) dan menampilkan QR + checklist; pembatalan disetujui → cancelled + stok lepas + refund + log; pembatalan ditolak; user lain tidak bisa membatalkan; pengembalian dengan kehilangan → potong deposit + tagihan + unit ditarik + blokir reservasi baru sampai lunas; serah terima sebelum tanggal ditolak; snapshot baris paket |
-| `AuthAndAccessTest` | Login 3 akun demo; password salah; registrasi meng-hash password dan menautkan booking tamu; tamu dialihkan ke login; user 403 di dashboard; staff 403 di menu admin; admin membuat akun + log; admin tidak bisa menurunkan diri; akun nonaktif dikeluarkan |
+| `AuthAndAccessTest` | Buka booking dari kode/scan QR (staff saja); login 3 akun demo; password salah; registrasi meng-hash password dan menautkan booking tamu; tamu dialihkan ke login; user 403 di dashboard; staff 403 di menu admin; admin membuat akun + log; admin tidak bisa menurunkan diri; akun nonaktif dikeluarkan |
 | `StockEdgeCaseTest` | Sewa telat kembali tetap menahan stok; booking tidak diambil menjadi no-show otomatis (deposit kembali, pembatalan menggantung ditutup); staff menandai no-show hanya sejak tanggal ambil; stok tidak bisa diturunkan di bawah pesanan aktif; pengajuan batal ditutup saat booking kedaluwarsa |
 | `CatalogManagementTest` | Semua halaman publik 200; CRUD alat + validasi unit rusak ≤ stok; alat dalam paket tidak bisa dihapus; CRUD kategori + cegah duplikat & hapus kategori berisi; CRUD paket; CRUD artikel + HTML mentah dibuang |
 
@@ -555,7 +563,7 @@ resources/views/
   errors/                  403, 404, 419, 429, 500
 routes/web.php             Semua rute, dikelompokkan per peran
 routes/console.php         bewild:setup, bewild:expire-bookings
-tests/Feature/             36 tes fitur
+tests/Feature/             37 tes fitur
 docs/DOKUMENTASI.md        Dokumen ini
 railway.json               Konfigurasi deploy
 ```

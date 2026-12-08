@@ -4,7 +4,12 @@
 
         <p class="text-muted">Kode booking</p>
         <h1 class="tabular text-6xl tracking-wide sm:text-7xl">{{ $booking->code }}</h1>
-        <div class="mt-3"><x-status :booking="$booking" /></div>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+            <x-status :booking="$booking" />
+            <button type="button" class="btn btn-ghost btn-sm" x-data="copyText('{{ $booking->code }}')" @click="copy()">
+                <span x-text="copied ? 'Kode tersalin' : 'Salin kode'">Salin kode</span>
+            </button>
+        </div>
 
         <div class="panel mt-8 p-6">
             <h2 class="text-3xl">Rincian</h2>
@@ -25,11 +30,16 @@
         </div>
 
         @if ($booking->status === \App\Models\Booking::PENDING_PAYMENT)
-            <form method="post" action="{{ route('payment.pay', $booking->code) }}" class="panel mt-6 p-6">
+            <form method="post" action="{{ route('payment.pay', $booking->code) }}" class="panel mt-6 p-6" x-data="countdown('{{ $booking->paymentDeadline()->toIso8601String() }}')">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
                 <h2 class="text-3xl">Pilih metode bayar</h2>
                 <p class="mt-1 text-muted">Bayar sebelum <strong class="text-pine">{{ tanggal($booking->paymentDeadline(), 'j M Y, H.i') }} WIB</strong> agar stok tetap ditahan.</p>
+                <p class="mt-3 flex items-center gap-3" role="timer" aria-live="off">
+                    <span class="text-muted">Sisa waktu</span>
+                    <span class="tabular font-display text-3xl font-extrabold" style="font-stretch: 80%" :class="left < 300 && 'text-blaze-ink'" x-text="label"></span>
+                </p>
+                <p x-show="expired" x-cloak role="alert" class="mt-2 font-bold text-blaze-ink">Waktu bayar habis dan stok sudah dilepas. <a href="{{ route('reservation.create') }}" class="link">Buat reservasi baru</a>.</p>
                 <div class="mt-3 rounded-md border border-dusk/30 bg-dusk-soft px-4 py-3 text-sm">
                     <strong>Mode sandbox.</strong> Tidak ada uang yang ditarik. Pilih hasil simulasi untuk mencoba alur sukses atau gagal.
                 </div>
@@ -47,8 +57,8 @@
                 </fieldset>
 
                 <div class="mt-6 flex flex-wrap gap-3">
-                    <button name="outcome" value="success" class="btn btn-primary">Bayar {{ rupiah($booking->total) }}</button>
-                    <button name="outcome" value="failed" class="btn btn-ghost">Simulasikan pembayaran gagal</button>
+                    <button name="outcome" value="success" class="btn btn-primary" :disabled="expired">Bayar {{ rupiah($booking->total) }}</button>
+                    <button name="outcome" value="failed" class="btn btn-ghost" :disabled="expired">Simulasikan pembayaran gagal</button>
                 </div>
             </form>
         @else
