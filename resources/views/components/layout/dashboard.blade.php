@@ -39,23 +39,23 @@
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-paper focus:px-4 focus:py-2 focus:font-bold">Lewati ke konten</a>
     <div class="lg:grid lg:min-h-screen lg:grid-cols-[250px_1fr]">
         {{-- Bilah atas seluler --}}
-        <div class="flex items-center justify-between bg-pine px-4 py-3 lg:hidden">
-            <a href="{{ route('dashboard') }}"><x-logo light /></a>
-            <button type="button" class="btn btn-sm border border-mist/30 text-mist" @click="nav = !nav" :aria-expanded="nav.toString()" aria-controls="sidebar">
+        <div class="flex items-center justify-between border-b border-line bg-paper px-4 py-3 lg:hidden">
+            <a href="{{ route('dashboard') }}"><x-logo /></a>
+            <button type="button" class="btn btn-ghost btn-sm" @click="nav = !nav" :aria-expanded="nav.toString()" aria-controls="sidebar">
                 <span x-text="nav ? 'Tutup' : 'Menu'">Menu</span>
             </button>
         </div>
 
-        <aside id="sidebar" class="bg-pine text-mist lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto" :class="nav ? 'block' : 'hidden'">
-            <div class="hidden px-6 pb-2 pt-6 lg:block"><a href="{{ route('dashboard') }}"><x-logo light /></a></div>
+        <aside id="sidebar" class="border-r border-line bg-paper text-pine lg:sticky lg:top-0 lg:block lg:h-screen lg:overflow-y-auto" :class="nav ? 'block' : 'hidden'">
+            <div class="hidden px-6 pb-2 pt-6 lg:block"><a href="{{ route('dashboard') }}"><x-logo /></a></div>
             <nav aria-label="Menu dashboard" class="px-3 py-4">
                 @foreach ($groups as $label => $links)
-                    <p class="mt-4 px-3 text-sm text-mist/55 first:mt-0">{{ $label }}</p>
+                    <p class="mt-5 px-3 text-sm font-medium text-muted first:mt-0">{{ $label }}</p>
                     <ul class="mt-1 space-y-0.5">
                         @foreach ($links as $link)
                             <li>
                                 <a href="{{ $link[1] }}" @if ($link[2]) aria-current="page" @endif
-                                   class="flex items-center justify-between rounded-md px-3 py-2 font-bold {{ $link[2] ? 'bg-mist text-pine' : 'text-mist/85 hover:bg-pine-soft' }}">
+                                   class="flex items-center justify-between rounded-full px-3.5 py-2 font-medium {{ $link[2] ? 'bg-moss-soft text-moss-deep' : 'text-pine-soft hover:bg-mist' }}">
                                     {{ $link[0] }}
                                     @if (! empty($link[3]))
                                         <span class="rounded-full bg-blaze px-2 text-sm text-pine" aria-label="{{ $link[3] }} menunggu">{{ $link[3] }}</span>
@@ -66,12 +66,12 @@
                     </ul>
                 @endforeach
             </nav>
-            <div class="border-t border-mist/15 px-6 py-5 text-sm">
+            <div class="border-t border-line px-6 py-5 text-sm">
                 <p class="font-bold">{{ $user->name }}</p>
-                <p class="text-mist/65">{{ $user->roleLabel() }}</p>
+                <p class="text-muted">{{ $user->roleLabel() }}</p>
                 <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-                    <a href="{{ route('home') }}" class="underline decoration-mist/30 hover:decoration-mist">Lihat situs</a>
-                    <form method="post" action="{{ route('logout') }}">@csrf<button class="underline decoration-mist/30 hover:decoration-mist">Keluar</button></form>
+                    <a href="{{ route('home') }}" class="underline decoration-pine/25 hover:decoration-pine">Lihat situs</a>
+                    <form method="post" action="{{ route('logout') }}">@csrf<button class="underline decoration-pine/25 hover:decoration-pine">Keluar</button></form>
                 </div>
             </div>
         </aside>
@@ -79,7 +79,7 @@
         <main id="konten" class="min-w-0 px-4 py-8 sm:px-8 lg:py-10">
             <div class="mx-auto max-w-6xl">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
-                    <h1 class="text-5xl sm:text-6xl">{{ $title }}</h1>
+                    <h1 class="t-page">{{ $title }}</h1>
                     {{ $actions ?? '' }}
                 </div>
                 <x-flash />

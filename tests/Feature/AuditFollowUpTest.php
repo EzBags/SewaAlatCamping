@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Article;
 use App\Models\Booking;
 use App\Models\Item;
 use App\Models\User;
@@ -128,5 +129,29 @@ class AuditFollowUpTest extends TestCase
 
         config(['app.demo' => false]);
         $this->get(route('login'))->assertDontSee('admin@demo.test');
+    }
+
+    public function test_staff_can_upload_article_cover_and_seeded_covers_are_untouched(): void
+    {
+        Storage::fake('public');
+        $article = Article::create([
+            'title' => 'Tips memilih tenda', 'slug' => 'tips-memilih-tenda', 'excerpt' => 'Ringkas', 'cover_path' => 'images/foto/tips-tenda.webp',
+            'body' => str_repeat('Isi artikel. ', 20), 'is_published' => true, 'published_at' => now()->subDay(),
+        ]);
+        $this->assertStringEndsWith('images/foto/tips-tenda.webp', $article->coverUrl());
+
+        $this->actingAs($this->staff)->put(route('dashboard.articles.update', $article), [
+            'title' => $article->title, 'excerpt' => 'Ringkas', 'body' => $article->body, 'is_published' => '1',
+            'cover' => UploadedFile::fake()->image('sampul.jpg', 1200, 700),
+        ])->assertSessionHasNoErrors();
+
+        $path = $article->refresh()->cover_path;
+        $this->assertStringStartsWith('articles/', $path);
+        Storage::disk('public')->assertExists($path);
+
+        $this->actingAs($this->staff)->put(route('dashboard.articles.update', $article), [
+            'title' => $article->title, 'excerpt' => 'Ringkas', 'body' => $article->body, 'is_published' => '1',
+            'cover' => UploadedFile::fake()->image('kecil.jpg', 300, 200),
+        ])->assertSessionHasErrors('cover');
     }
 }

@@ -3,7 +3,7 @@
         <x-flash />
 
         <p class="text-muted">Kode booking</p>
-        <h1 class="tabular text-6xl tracking-wide sm:text-7xl">{{ $booking->code }}</h1>
+        <h1 class="tabular t-page tracking-wide">{{ $booking->code }}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-3">
             <x-status :booking="$booking" />
             <button type="button" class="btn btn-ghost btn-sm" x-data="copyText('{{ $booking->code }}')" @click="copy()">
@@ -37,7 +37,7 @@
                 <p class="mt-1 text-muted">Bayar sebelum <strong class="text-pine">{{ tanggal($booking->paymentDeadline(), 'j M Y, H.i') }} WIB</strong> agar stok tetap ditahan.</p>
                 <p class="mt-3 flex items-center gap-3" role="timer" aria-live="off">
                     <span class="text-muted">Sisa waktu</span>
-                    <span class="tabular font-display text-3xl font-extrabold" style="font-stretch: 80%" :class="left < 300 && 'text-blaze-ink'" x-text="label"></span>
+                    <span class="tabular font-display text-3xl font-semibold" :class="left < 300 && 'text-blaze-ink'" x-text="label"></span>
                 </p>
                 <p x-show="expired" x-cloak role="alert" class="mt-2 font-bold text-blaze-ink">Waktu bayar habis dan stok sudah dilepas. <a href="{{ route('reservation.create') }}" class="link">Buat reservasi baru</a>.</p>
                 <div class="mt-3 rounded-md border border-dusk/30 bg-dusk-soft px-4 py-3 text-sm">

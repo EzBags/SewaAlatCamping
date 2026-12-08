@@ -6,7 +6,7 @@
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="text-muted">Kode booking</p>
-                <h1 class="tabular text-6xl">{{ $booking->code }}</h1>
+                <h1 class="tabular t-page">{{ $booking->code }}</h1>
             </div>
             <x-status :booking="$booking" />
         </div>
@@ -52,7 +52,7 @@
                         @foreach ($booking->damageReports as $report)
                             <li class="border-b border-line pb-3">
                                 <div class="flex items-center justify-between gap-3"><strong>{{ $report->qty }}× {{ $report->item?->name }}</strong><x-status :value="$report->type" :label="$report->typeLabel()" /></div>
-                                <p class="mt-1 text-sm text-pine/80">{{ $report->description }}</p>
+                                <p class="mt-1 text-sm text-pine-soft">{{ $report->description }}</p>
                                 <p class="tabular text-sm font-bold">Biaya {{ rupiah($report->charge_amount) }}</p>
                             </li>
                         @endforeach
@@ -76,7 +76,7 @@
         </div>
 
         <section class="mt-10" aria-labelledby="batal">
-            <h2 id="batal" class="text-4xl">Pembatalan</h2>
+            <h2 id="batal" class="t-section">Pembatalan</h2>
             @foreach ($booking->cancellations as $cancel)
                 <div class="panel mt-4 p-5">
                     <div class="flex flex-wrap items-center justify-between gap-3"><x-status :cancellation="$cancel" /><span class="text-sm text-muted">Diajukan {{ tanggal($cancel->created_at, 'j M Y, H.i') }}</span></div>
@@ -93,7 +93,7 @@
             @if ($booking->canRequestCancellation())
                 <form method="post" action="{{ route('account.booking.cancel', $booking->code) }}" class="panel mt-4 space-y-4 p-6">
                     @csrf
-                    <p class="text-pine/85">Kebijakan refund: batal ≥3 hari sebelum tanggal ambil kembali 100%; 1–2 hari sebelumnya 50% biaya sewa + deposit penuh; di hari H hanya deposit. Staff akan meninjau pengajuanmu.</p>
+                    <p class="text-pine-soft">Kebijakan refund: batal ≥3 hari sebelum tanggal ambil kembali 100%; 1–2 hari sebelumnya 50% biaya sewa + deposit penuh; di hari H hanya deposit. Staff akan meninjau pengajuanmu.</p>
                     <x-field name="reason" label="Alasan pembatalan" type="textarea" rows="3" required hint="Minimal 10 karakter." />
                     <button class="btn btn-danger">Ajukan pembatalan</button>
                 </form>

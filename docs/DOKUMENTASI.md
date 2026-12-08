@@ -77,7 +77,7 @@ Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota y
 | | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
 | | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
 | | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |
-| | QA / tester | 42 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
+| | QA / tester | 43 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
 | | DevOps & dokumentasi | Konfigurasi deploy Railway, CI GitHub Actions, README dan dokumen ini |
 
 Linimasa pengerjaan:
@@ -87,7 +87,7 @@ Linimasa pengerjaan:
 | 1. Analisis | Daftar fitur per peran, aturan stok/refund/deposit, diagram alur |
 | 2. Database | 11 tabel, relasi, seeder akun demo + katalog + artikel + riwayat |
 | 3. Backend | `StockService`, `BookingService`, 14 controller, middleware peran |
-| 4. Frontend | 30+ view Blade, komponen (`x-field`, `x-status`, `x-contours`), dashboard |
+| 4. Frontend | 30+ view Blade, komponen (`x-field`, `x-status`, `x-ridges`), dashboard |
 | 5. Pengujian | Tes fitur stok, siklus booking, akses peran, CRUD |
 | 6. Rilis | Build aset, konfigurasi Railway, dokumentasi |
 
@@ -395,7 +395,7 @@ Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_
 | Grafik | **Chart.js** (dimuat hanya di halaman laporan) | Ringan, bisa di-tree-shake |
 | QR | **bacon/bacon-qr-code** (SVG) | Tanpa ekstensi Imagick, tajam di semua layar |
 | Font | Archivo Variable (self-hosted via `@fontsource`) | Tanpa CDN eksternal, satu keluarga dengan sumbu lebar |
-| Tes | PHPUnit (fitur) | 42 tes alur utama |
+| Tes | PHPUnit (fitur) | 43 tes alur utama |
 | CI | GitHub Actions | Build aset + tes otomatis setiap push |
 | Deploy | Railway (Railpack) + MySQL | Deploy dari GitHub, healthcheck `/up` |
 
@@ -441,23 +441,48 @@ Contoh bug yang ditemukan lewat tes dan diperbaiki: model `User` baru tidak memb
 
 ## 10. UI/UX dan aksesibilitas
 
-**Konsep visual:** peta kontur topografi dan papan harga basecamp. Hero beranda memakai garis kontur (dihasilkan dari heightmap, `tools/generate-contours.py`) dengan jalur pendakian putus-putus menuju puncak. Elemen paling khas adalah **kartu pengambilan** berbentuk label alat (gear tag) dengan lubang tali, sobekan, dan QR.
+**Konsep visual: "Pagi berkabut".** Suasana pendakian di pagi hari: langit terang, kabut di lembah, dan punggung gunung yang makin pucat di kejauhan. Hero beranda memakai foto tenda di atas lautan awan dengan lapisan kabut terang di bagian atas agar judul mudah dibaca, lalu "luruh" ke halaman lewat siluet punggung gunung berlapis (komponen `x-ridges`). Siluet yang sama dipakai di footer, pita "Cara sewa", dan sobekan kartu pengambilan. Warna gelap hanya untuk teks; tidak ada blok besar berwarna gelap.
 
 | Token | Nilai | Pemakaian |
 |---|---|---|
-| Kabut | `#E8EEE8` | Latar halaman |
-| Kertas | `#FAFCF9` | Panel, form |
-| Pinus | `#15302A` | Teks utama, sidebar dashboard |
-| Lumut | `#4A6B37` | Status sukses, grafik penyewaan |
-| Flysheet | `#F26B2D` | Tombol utama, jalur, fokus keyboard |
-| Senja | `#2C5072` | Tautan, status sedang disewa |
+| Kabut | `#F5F8F4` | Latar halaman |
+| Kabut dalam | `#E6EFE8` | Pita lembut, footer, sobekan kartu |
+| Kertas | `#FFFFFF` | Panel, form |
+| Pinus | `#1F3A32` | Teks utama (11,5:1 di atas latar) |
+| Lumut | `#3B6B4C` | Tombol utama (teks putih 6,2:1), status aktif |
+| Sage | `#A8C3AE` | Punggung bukit tengah, garis putus jalur |
+| Biru kabut | `#DDE7EE` | Gunung terjauh |
+| Matahari | `#F0B44C` | Aksen kecil dekoratif (logo, titik penanda) |
+| Senja | `#2C5072` | Tautan dan cincin fokus keyboard (8,4:1) |
 
-Tipografi: **Archivo** variabel; judul dipersempit (lebar 64–72%, tebal 800) seperti papan petunjuk jalur, teks isi lebar normal. Angka harga memakai angka tabular.
+Tipografi: **Archivo** variabel, satu keluarga. Judul berbobot 650 dengan lebar 90% (lebih ringan dari versi awal), ukuran cair memakai `clamp()` dengan batas atas kurang dari 2,5x batas bawah agar zoom 200% tetap berfungsi. Paragraf memakai `text-wrap: pretty`, judul `text-wrap: balance`. Sudut membulat lembut (panel 16 px, tombol pil).
+
+**Foto.** Semua foto diambil dari Unsplash (Unsplash License: bebas dipakai, termasuk komersial, tanpa wajib atribusi), diunduh dari CDN resmi `images.unsplash.com` dalam format WebP dan disimpan di `public/images/foto`. Foto hero dimuat dengan `fetchpriority="high"`; foto lain di bawah layar memakai `loading="lazy"`.
+
+| Berkas | ID foto Unsplash | Dipakai di |
+|---|---|---|
+| `hero-1280.webp`, `hero-2000.webp` | `photo-1476041800959-2f6bb412c8ce` | Hero beranda |
+| `kabut-tenda.webp` | `photo-1533873984035-25970ab07461` | Cara sewa, katalog |
+| `tenda.webp` | `photo-1471115853179-bb1d604434e0` | Kategori Tenda |
+| `tidur.webp` | `photo-1532339142463-fd0a8979791a` | Kategori Perlengkapan Tidur |
+| `masak.webp` | `photo-1525811902-f2342640856e` | Kategori Peralatan Masak |
+| `carrier.webp` | `photo-1501555088652-021faa106b9b` | Kategori Carrier & Ransel, halaman masuk |
+| `navigasi.webp` | `photo-1484910292437-025e5d13ce87` | Kategori Penerangan & Navigasi |
+| `perabot.webp` | `photo-1537225228614-56cc3556d7ed` | Kategori Perabot Kemah |
+| `tips-tenda.webp` | `photo-1510312305653-8ed496efae75` | Sampul artikel tenda |
+| `checklist.webp` | `photo-1504609773096-104ff2c73ba4` | Sampul artikel checklist |
+| `lokasi.webp` | `photo-1464822759023-fed622ff2c3b` | Sampul artikel lokasi, halaman daftar |
+| `sleepingbag.webp` | `photo-1504280390367-361c6d9f38f4` | Sampul artikel sleeping bag |
+| `basecamp.webp` | `photo-1499696010180-025ef6e1a8f9` | Bagian kontak |
+
+Staff tetap bisa mengunggah foto sendiri untuk alat dan sampul artikel lewat dashboard.
+
+**Pedoman web modern.** Pengerjaan UI mengikuti skill `modern-web-guidance` di `.agents/skills/` (pedoman `optimize-image-priority`, `dialog`, `prevent-page-scroll-under-modal-dialog`, `typography`, dan `visual-effects`): prioritas gambar LCP, `<dialog>` native dengan fokus awal di aksi aman, pencegahan gulir halaman di balik dialog, tipografi cair, dan gradien di ruang warna OKLab dengan fallback.
 
 Aksesibilitas dasar:
 
-- Kontras teks ≥ 4,5:1 (pinus di atas oranye 4,65:1; teks redup 5,0:1).
-- Fokus keyboard terlihat (garis oranye 3 px), tautan "Lewati ke konten".
+- Kontras teks ≥ 4,5:1 (teks utama 11,5:1, teks redup 5,1:1, teks putih di tombol 6,2:1).
+- Fokus keyboard terlihat (garis biru senja 3 px), tautan "Lewati ke konten".
 - Label terhubung ke setiap input, pesan galat lewat `aria-describedby` dan `aria-invalid`.
 - Status selalu berupa teks + warna (tidak hanya warna).
 - Grafik punya `aria-label` dan tabel data cadangan.
@@ -536,7 +561,7 @@ Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan 
 php artisan test
 ```
 
-Hasil terakhir: **42 tes, 245 assertion, semua lulus.**
+Hasil terakhir: **43 tes, 251 assertion, semua lulus.**
 
 | Berkas | Yang diuji |
 |---|---|
@@ -577,7 +602,7 @@ resources/views/
   errors/                  403, 404, 419, 429, 500
 routes/web.php             Semua rute, dikelompokkan per peran
 routes/console.php         bewild:setup, bewild:expire-bookings
-tests/Feature/             42 tes fitur
+tests/Feature/             43 tes fitur
 docs/DOKUMENTASI.md        Dokumen ini
 railway.json               Konfigurasi deploy
 ```

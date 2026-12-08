@@ -7,7 +7,7 @@
                     @forelse ($categories as $category)
                         <tr>
                             <td class="font-bold">{{ $category->name }}</td>
-                            <td class="text-sm text-pine/80">{{ $category->description }}</td>
+                            <td class="text-sm text-pine-soft">{{ $category->description }}</td>
                             <td class="tabular text-right">{{ $category->items_count }}</td>
                             <td class="whitespace-nowrap text-right">
                                 <a href="{{ route('dashboard.categories.index', ['edit' => $category->id]) }}" class="btn btn-ghost btn-sm">Edit</a>

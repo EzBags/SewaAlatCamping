@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -28,6 +29,7 @@ class ArticleController extends Controller
         $article = Article::create($data + [
             'slug' => $this->uniqueSlug($data['title']),
             'author_id' => $request->user()->id,
+            'cover_path' => $request->file('cover')?->store('articles', 'public'),
         ]);
         ActivityLogger::log('article.created', "Menulis artikel \"{$article->title}\"", $article);
 
@@ -41,7 +43,12 @@ class ArticleController extends Controller
 
     public function update(Request $request, Article $article): RedirectResponse
     {
-        $article->update($this->validated($request, $article));
+        $data = $this->validated($request, $article);
+        if ($request->hasFile('cover')) {
+            $this->deleteUploadedCover($article);
+            $data['cover_path'] = $request->file('cover')->store('articles', 'public');
+        }
+        $article->update($data);
         ActivityLogger::log('article.updated', "Mengubah artikel \"{$article->title}\"", $article);
 
         return redirect()->route('dashboard.articles.index')->with('status', 'Artikel diperbarui.');
@@ -50,6 +57,7 @@ class ArticleController extends Controller
     public function destroy(Article $article): RedirectResponse
     {
         $title = $article->title;
+        $this->deleteUploadedCover($article);
         $article->delete();
         ActivityLogger::log('article.deleted', "Menghapus artikel \"{$title}\"");
 
@@ -62,7 +70,12 @@ class ArticleController extends Controller
             'title' => ['required', 'string', 'min:5', 'max:160'],
             'excerpt' => ['required', 'string', 'max:300'],
             'body' => ['required', 'string', 'min:50'],
-        ], [], ['title' => 'judul', 'excerpt' => 'ringkasan', 'body' => 'isi artikel']);
+            'cover' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072', 'dimensions:min_width=800,min_height=450'],
+        ], [
+            'cover.dimensions' => 'Foto sampul minimal 800 x 450 piksel.',
+            'cover.max' => 'Ukuran foto sampul maksimal 3 MB.',
+        ], ['title' => 'judul', 'excerpt' => 'ringkasan', 'body' => 'isi artikel', 'cover' => 'foto sampul']);
+        unset($data['cover']);
 
         $published = $request->boolean('is_published');
 
@@ -71,6 +84,14 @@ class ArticleController extends Controller
             'published_at' => $published ? ($article?->published_at ?? now()) : null,
             'reading_minutes' => Article::estimateReadingMinutes($data['body']),
         ];
+    }
+
+    /** Hapus sampul hasil unggahan (aset bawaan di public/images tidak disentuh). */
+    private function deleteUploadedCover(Article $article): void
+    {
+        if ($article->cover_path && ! str_starts_with($article->cover_path, 'images/')) {
+            Storage::disk('public')->delete($article->cover_path);
+        }
     }
 
     private function uniqueSlug(string $title): string

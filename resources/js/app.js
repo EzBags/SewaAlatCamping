@@ -207,16 +207,17 @@ function openConfirm(message, danger) {
     if (!dialog) {
         dialog = document.createElement('dialog');
         dialog.id = 'confirm-dialog';
+        // Tanpa role/aria-modal: <dialog> + showModal() sudah menyediakannya (pedoman dialog).
         dialog.setAttribute('aria-labelledby', 'confirm-title');
         dialog.setAttribute('aria-describedby', 'confirm-message');
-        dialog.className = 'm-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-line bg-paper p-0 text-pine shadow-xl backdrop:bg-pine/50';
+        dialog.className = 'm-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-line bg-paper p-0 text-pine shadow-xl';
         dialog.innerHTML = `
-            <form method="dialog" class="p-6">
-                <h2 id="confirm-title" class="text-3xl">Konfirmasi</h2>
-                <p id="confirm-message" class="mt-3"></p>
+            <form method="dialog" class="p-6 sm:p-7">
+                <h1 id="confirm-title" class="text-2xl">Konfirmasi</h1>
+                <p id="confirm-message" class="mt-3 text-pine-soft"></p>
                 <div class="mt-6 flex flex-wrap justify-end gap-2">
                     <button value="cancel" class="btn btn-ghost" data-role="cancel">Batal</button>
-                    <button value="ok" class="btn btn-dark" data-role="ok">Ya, lanjutkan</button>
+                    <button value="ok" class="btn btn-primary" data-role="ok">Ya, lanjutkan</button>
                 </div>
             </form>`;
         document.body.appendChild(dialog);
@@ -224,14 +225,23 @@ function openConfirm(message, danger) {
 
     dialog.querySelector('#confirm-message').textContent = message;
     const ok = dialog.querySelector('[data-role=ok]');
-    ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-dark');
-    dialog.returnValue = '';
+    const cancel = dialog.querySelector('[data-role=cancel]');
+    ok.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    // Fokus awal lewat autofocus: aksi merusak fokus ke "Batal" (aksi aman).
+    ok.autofocus = !danger;
+    cancel.autofocus = danger;
     dialog.showModal();
-    // Aksi merusak: fokus awal di "Batal" agar Enter tidak langsung menghapus.
-    dialog.querySelector(danger ? '[data-role=cancel]' : '[data-role=ok]').focus();
 
     return new Promise((resolve) => {
-        dialog.addEventListener('close', () => resolve(dialog.returnValue === 'ok'), { once: true });
+        dialog.addEventListener(
+            'close',
+            () => {
+                resolve(dialog.returnValue === 'ok');
+                // Esc tidak mengisi returnValue; reset agar nilai lama tidak terbawa ke pembukaan berikutnya.
+                dialog.returnValue = '';
+            },
+            { once: true },
+        );
     });
 }
 

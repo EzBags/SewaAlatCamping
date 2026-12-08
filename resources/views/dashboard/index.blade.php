@@ -18,7 +18,7 @@
         ] as [$label, $value, $url])
             <a href="{{ $url }}" class="panel block p-5 hover:border-pine">
                 <dt class="text-muted">{{ $label }}</dt>
-                <dd class="tabular mt-1 font-display text-3xl font-extrabold" style="font-stretch: 80%">{{ $value }}</dd>
+                <dd class="tabular mt-1 font-display text-3xl font-semibold">{{ $value }}</dd>
             </a>
         @endforeach
     </dl>
@@ -76,7 +76,7 @@
             @forelse ($pendingCancellations as $cancel)
                 <div class="grid gap-2 p-4 sm:grid-cols-[140px_1fr_auto] sm:items-center">
                     <span class="tabular font-bold">{{ $cancel->booking->code }}</span>
-                    <span class="text-pine/85">“{{ Str::limit($cancel->reason, 90) }}”</span>
+                    <span class="text-pine-soft">“{{ Str::limit($cancel->reason, 90) }}”</span>
                     <span class="text-sm text-muted">{{ $cancel->created_at->diffForHumans() }}</span>
                 </div>
             @empty

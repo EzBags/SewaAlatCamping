@@ -1,5 +1,5 @@
 <x-layout.dashboard title="Kondisi alat">
-    <p class="max-w-3xl text-pine/85">Temuan kerusakan dan kehilangan dari pemeriksaan pengembalian. Biaya dipotong dari deposit; kelebihannya menjadi tagihan penggantian wajib bagi pelanggan.</p>
+    <p class="max-w-3xl text-pine-soft">Temuan kerusakan dan kehilangan dari pemeriksaan pengembalian. Biaya dipotong dari deposit; kelebihannya menjadi tagihan penggantian wajib bagi pelanggan.</p>
 
     <section class="mt-8" aria-labelledby="ditarik">
         <h2 id="ditarik" class="text-3xl">Unit ditarik dari stok</h2>

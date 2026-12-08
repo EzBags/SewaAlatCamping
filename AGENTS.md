@@ -7,3 +7,5 @@
 - Token desain ada di `resources/css/app.css` (`@theme`); jangan menambah warna di luar token.
 - Jangan campur `@php(...)` inline dengan blok `@php ... @endphp` dalam satu view.
 - Sebelum commit: `vendor/bin/pint`, `npm run build`, `php artisan test`.
+- Untuk pekerjaan HTML/CSS/JS sisi klien, konsultasikan dulu skill `.agents/skills/modern-web-guidance` (search, retrieve, lalu terapkan).
+- Desain "Pagi berkabut": latar terang, warna gelap hanya untuk teks, foto di `public/images/foto` (sumber di docs bagian 10).

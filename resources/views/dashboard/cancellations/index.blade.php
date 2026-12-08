@@ -2,7 +2,7 @@
     <nav aria-label="Filter status" class="flex flex-wrap gap-2">
         @foreach (\App\Models\CancellationRequest::STATUS_LABELS as $value => $label)
             <a href="{{ route('dashboard.cancellations.index', ['status' => $value]) }}" @if ($status === $value) aria-current="page" @endif
-               @class(['rounded-full border px-4 py-2 font-bold', 'border-pine bg-pine text-mist' => $status === $value, 'border-line bg-paper hover:border-pine' => $status !== $value])>
+               @class(['rounded-full border px-4 py-2 font-bold', 'border-moss bg-moss text-white' => $status === $value, 'border-line bg-paper hover:border-moss' => $status !== $value])>
                 {{ $label }} <span class="tabular">({{ $counts[$value] ?? 0 }})</span>
             </a>
         @endforeach
@@ -20,7 +20,7 @@
                     </div>
                     <div class="flex gap-2"><x-status :booking="$booking" /><x-status :cancellation="$cancel" /></div>
                 </div>
-                <blockquote class="mt-4 border-l-4 border-line pl-4 text-pine/90">{{ $cancel->reason }}</blockquote>
+                <blockquote class="mt-4 border-l-4 border-line pl-4 text-pine-soft">{{ $cancel->reason }}</blockquote>
 
                 @if ($cancel->status === 'pending')
                     <form method="post" action="{{ route('dashboard.cancellations.decide', $cancel) }}" class="mt-5 grid gap-4 border-t border-line pt-5 md:grid-cols-[220px_1fr]">

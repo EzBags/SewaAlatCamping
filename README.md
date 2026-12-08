@@ -37,7 +37,7 @@ Untuk SQLite: set `DB_CONNECTION=sqlite` di `.env`, hapus baris `DB_HOST` sampai
 php artisan test
 ```
 
-42 tes fitur mencakup validasi stok per rentang tanggal, siklus booking (bayar, cek booking, pembatalan, serah terima, pengembalian dengan kerusakan), proteksi rute per peran, dan CRUD katalog/artikel.
+43 tes fitur mencakup validasi stok per rentang tanggal, siklus booking (bayar, cek booking, pembatalan, serah terima, pengembalian dengan kerusakan), proteksi rute per peran, dan CRUD katalog/artikel.
 
 ## Deploy
 

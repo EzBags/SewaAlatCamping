@@ -4,7 +4,7 @@
         <nav aria-label="Periode" class="flex rounded-md border border-line bg-paper p-1">
             @foreach (['bulan' => '12 bulan', 'minggu' => '12 minggu'] as $value => $label)
                 <a href="{{ route('dashboard.reports.index', ['periode' => $value]) }}" @if ($period === $value) aria-current="page" @endif
-                   @class(['rounded px-3 py-1.5 font-bold', 'bg-pine text-mist' => $period === $value, 'text-pine/80 hover:bg-mist' => $period !== $value])>{{ $label }}</a>
+                   @class(['rounded px-3 py-1.5 font-bold', 'bg-moss text-white' => $period === $value, 'text-pine-soft hover:bg-mist' => $period !== $value])>{{ $label }}</a>
             @endforeach
         </nav>
     </x-slot:actions>
@@ -16,7 +16,7 @@
             ['Pembatalan disetujui', $totals['cancelled'].' booking'],
             ['Tingkat pembatalan', str_replace('.', ',', $totals['cancel_rate']).'%'],
         ] as [$label, $value])
-            <div class="panel p-5"><dt class="text-muted">{{ $label }}</dt><dd class="tabular mt-1 font-display text-3xl font-extrabold" style="font-stretch: 80%">{{ $value }}</dd></div>
+            <div class="panel p-5"><dt class="text-muted">{{ $label }}</dt><dd class="tabular mt-1 font-display text-3xl font-semibold">{{ $value }}</dd></div>
         @endforeach
     </dl>
 
@@ -35,7 +35,7 @@
 
         <section class="panel p-5" aria-labelledby="g-stok">
             <h2 id="g-stok" class="text-2xl">Tingkat pemakaian stok</h2>
-            <p class="text-sm text-muted">{{ tanggal($utilStart) }} – {{ tanggal($utilEnd) }}: unit-hari tersewa dibagi stok total × jumlah hari. Oranye = di atas 70%, pertimbangkan tambah stok.</p>
+            <p class="text-sm text-muted">{{ tanggal($utilStart) }} – {{ tanggal($utilEnd) }}: unit-hari tersewa dibagi stok total × jumlah hari. Merah = di atas 70%, pertimbangkan tambah stok.</p>
             <div class="mt-4" style="height: {{ max(280, count($utilization) * 26) }}px"><canvas id="chart-utilization" role="img" aria-label="Grafik persentase pemakaian stok per alat"></canvas></div>
         </section>
     </div>

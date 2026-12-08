@@ -15,13 +15,14 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, LineContro
 
 /* Warna mengikuti token desain (lihat resources/css/app.css). */
 const C = {
-    pine: '#15302a',
-    moss: '#4a6b37',
-    blaze: '#f26b2d',
+    pine: '#1f3a32',
+    moss: '#3b6b4c',
+    sage: '#a8c3ae',
+    blaze: '#b23f14',
     dusk: '#2c5072',
     amber: '#c9a227',
-    grid: 'rgba(21, 48, 42, 0.10)',
-    muted: '#556860',
+    grid: 'rgba(31, 58, 50, 0.08)',
+    muted: '#5a6e65',
 };
 
 Chart.defaults.font.family = "'Archivo Variable', system-ui, sans-serif";
@@ -43,8 +44,8 @@ function rentals(el, d) {
         data: {
             labels: d.labels,
             datasets: [
-                { type: 'bar', label: 'Penyewaan', data: d.rentals, backgroundColor: C.moss, borderRadius: 3, yAxisID: 'y' },
-                { type: 'line', label: 'Pendapatan sewa', data: d.revenue, borderColor: C.blaze, backgroundColor: C.blaze, tension: 0.3, pointRadius: 3, yAxisID: 'y1' },
+                { type: 'bar', label: 'Penyewaan', data: d.rentals, backgroundColor: C.sage, borderRadius: 6, yAxisID: 'y' },
+                { type: 'line', label: 'Pendapatan sewa', data: d.revenue, borderColor: C.dusk, backgroundColor: C.dusk, tension: 0.3, pointRadius: 3, yAxisID: 'y1' },
             ],
         },
         options: {
@@ -66,7 +67,7 @@ function cancellations(el, d) {
         data: {
             labels: d.labels,
             datasets: [
-                { label: 'Disetujui', data: d.approved, backgroundColor: C.blaze, borderRadius: 2 },
+                { label: 'Disetujui', data: d.approved, backgroundColor: C.blaze, borderRadius: 4 },
                 { label: 'Ditolak', data: d.rejected, backgroundColor: C.dusk, borderRadius: 2 },
                 { label: 'Menunggu', data: d.pending, backgroundColor: C.amber, borderRadius: 2 },
             ],
@@ -83,7 +84,7 @@ function utilization(el, d) {
         type: 'bar',
         data: {
             labels: d.map((r) => r.name),
-            datasets: [{ label: 'Pemakaian stok', data: d.map((r) => r.percent), backgroundColor: d.map((r) => (r.percent >= 70 ? C.blaze : C.pine)), borderRadius: 2 }],
+            datasets: [{ label: 'Pemakaian stok', data: d.map((r) => r.percent), backgroundColor: d.map((r) => (r.percent >= 70 ? C.blaze : C.moss)), borderRadius: 2 }],
         },
         options: {
             indexAxis: 'y',

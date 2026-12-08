@@ -68,7 +68,7 @@
     @if ($booking->status === 'confirmed')
         <section class="panel mt-8 p-6" aria-labelledby="serah">
             <h2 id="serah" class="text-3xl">Serah terima</h2>
-            <p class="mt-2 text-pine/85">Cocokkan kartu pengambilan (kode {{ $booking->code }}), cek identitas pemesan, lalu periksa alat bersama sesuai checklist.</p>
+            <p class="mt-2 text-pine-soft">Cocokkan kartu pengambilan (kode {{ $booking->code }}), cek identitas pemesan, lalu periksa alat bersama sesuai checklist.</p>
             @if ($booking->start_date->isFuture())
                 <p class="mt-3 font-bold text-amber">Alat baru bisa diserahkan mulai {{ tanggal($booking->start_date, 'j F Y') }}.</p>
             @else
@@ -84,7 +84,7 @@
     @if ($booking->status === 'picked_up')
         <section id="pengembalian" class="panel mt-8 scroll-mt-6 p-6" aria-labelledby="kembali">
             <h2 id="kembali" class="text-3xl">Pengembalian dan cek kondisi</h2>
-            <p class="mt-2 max-w-3xl text-pine/85">Periksa setiap alat. Untuk alat rusak/hilang, biaya ganti terisi otomatis (hilang = biaya ganti penuh, rusak = 50%) dan bisa diubah. Total biaya dan denda telat dipotong dari deposit {{ rupiah($booking->deposit) }}; kelebihannya menjadi tagihan wajib bagi pelanggan.</p>
+            <p class="mt-2 max-w-3xl text-pine-soft">Periksa setiap alat. Untuk alat rusak/hilang, biaya ganti terisi otomatis (hilang = biaya ganti penuh, rusak = 50%) dan bisa diubah. Total biaya dan denda telat dipotong dari deposit {{ rupiah($booking->deposit) }}; kelebihannya menjadi tagihan wajib bagi pelanggan.</p>
             <form method="post" action="{{ route('dashboard.bookings.return', $booking->code) }}" class="mt-5 space-y-4" data-confirm="Simpan hasil pemeriksaan dan tutup sewa {{ $booking->code }}?">
                 @csrf
                 @foreach ($usageItems as $row)
@@ -159,7 +159,7 @@
                     @endif
                     @foreach ($booking->damageReports as $report)
                         <li class="flex flex-wrap items-start justify-between gap-3 py-3">
-                            <div><strong>{{ $report->qty }}× {{ $report->item?->name }}</strong> <x-status :value="$report->type" :label="$report->typeLabel()" /><p class="text-sm text-pine/80">{{ $report->description }}</p><p class="text-sm text-muted">Dicatat {{ $report->reporter?->name ?? 'staff' }}{{ $report->removed_from_stock ? ', unit ditarik dari stok' : '' }}</p></div>
+                            <div><strong>{{ $report->qty }}× {{ $report->item?->name }}</strong> <x-status :value="$report->type" :label="$report->typeLabel()" /><p class="text-sm text-pine-soft">{{ $report->description }}</p><p class="text-sm text-muted">Dicatat {{ $report->reporter?->name ?? 'staff' }}{{ $report->removed_from_stock ? ', unit ditarik dari stok' : '' }}</p></div>
                             <span class="tabular font-bold">{{ rupiah($report->charge_amount) }}</span>
                         </li>
                     @endforeach

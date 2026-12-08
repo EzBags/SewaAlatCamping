@@ -1,7 +1,7 @@
 <x-layout.public title="Data pribadi">
     <div class="mx-auto max-w-4xl px-4 pt-12 sm:px-6">
         <a href="{{ route('account.index') }}" class="link">Kembali ke akun</a>
-        <h1 class="mt-6 text-6xl">Data pribadi</h1>
+        <h1 class="mt-6 t-page">Data pribadi</h1>
         <div class="mt-6"><x-flash /></div>
 
         <div class="grid gap-6 md:grid-cols-2">

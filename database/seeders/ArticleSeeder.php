@@ -148,11 +148,19 @@ MD,
             ],
         ];
 
+        $covers = [
+            'Tips memilih tenda untuk pemula' => 'images/foto/tips-tenda.webp',
+            'Checklist alat camping untuk pendakian 2 hari 1 malam' => 'images/foto/checklist.webp',
+            'Memilih lokasi mendirikan tenda yang aman' => 'images/foto/lokasi.webp',
+            'Merawat sleeping bag supaya tetap hangat' => 'images/foto/sleepingbag.webp',
+        ];
+
         foreach ($articles as [$title, $excerpt, $daysAgo, $body]) {
             Article::create([
                 'title' => $title,
                 'slug' => Str::slug($title),
                 'excerpt' => $excerpt,
+                'cover_path' => $covers[$title] ?? null,
                 'body' => $body,
                 'reading_minutes' => Article::estimateReadingMinutes($body),
                 'author_id' => $author?->id,

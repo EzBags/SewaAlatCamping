@@ -5,33 +5,47 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * BeWild Outdoor — token desain
- * Kabut (mist) sebagai dasar, pinus sebagai tinta, oranye flysheet tenda sebagai aksen tindakan.
- * Satu keluarga huruf, Archivo variabel: judul dipersempit (rasa papan petunjuk jalur),
- * teks isi memakai lebar normal agar mudah dibaca.
+ * BeWild Outdoor — token desain "Pagi berkabut"
+ * Latar putih kehijauan seperti kabut pagi, sage dan biru kabut untuk kedalaman (gunung jauh),
+ * hijau lumut untuk tindakan utama, kuning matahari pagi sebagai aksen kecil.
+ * Warna gelap hanya untuk teks. Satu keluarga huruf (Archivo), judul sedikit dipersempit.
  */
 @theme {
     --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Archivo Variable', 'Arial Narrow', ui-sans-serif, sans-serif;
+    --font-display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
 
-    --color-mist: #e8eee8;
-    --color-mist-deep: #d9e2da;
-    --color-paper: #fafcf9;
-    --color-pine: #15302a;
-    --color-pine-soft: #24463d;
-    --color-moss: #4a6b37;
-    --color-blaze: #f26b2d;
-    --color-blaze-ink: #b23f14;
-    --color-dusk: #2c5072;
-    --color-line: #c5d1c6;
-    --color-muted: #556860;
+    --color-mist: #f5f8f4;       /* latar halaman */
+    --color-mist-deep: #e6efe8;  /* pita lembut, latar sekunder */
+    --color-paper: #ffffff;      /* permukaan kartu & form */
+    --color-pine: #1f3a32;       /* tinta utama */
+    --color-pine-soft: #3d5a50;  /* tinta sekunder, hover gelap */
+    --color-moss: #3b6b4c;       /* tindakan utama (teks putih 6,2:1) */
+    --color-moss-deep: #2f5a3e;
+    --color-moss-soft: #e1ecdd;
+    --color-sage: #a8c3ae;       /* punggung bukit tengah */
+    --color-fog: #dde7ee;        /* biru kabut, gunung jauh */
+    --color-fog-deep: #b9cbd7;
+    --color-blaze: #f0b44c;      /* matahari pagi: aksen dekoratif */
+    --color-blaze-ink: #b23f14;  /* galat & aksi merusak */
+    --color-blaze-soft: #fbe6dc;
+    --color-dusk: #2c5072;       /* tautan & cincin fokus */
+    --color-dusk-soft: #dce6f0;
+    --color-line: #dce5dd;
+    --color-muted: #5a6e65;
     --color-amber: #7a5c0a;
     --color-amber-soft: #f6ecc9;
-    --color-moss-soft: #dfe9d6;
-    --color-blaze-soft: #fde3d6;
-    --color-dusk-soft: #dce6f0;
 
-    --radius-tag: 10px;
+    --radius-tag: 14px;
+}
+
+/* Interpolasi gradien di OKLab bila didukung (pedoman visual-effects), selain itu gradien sRGB biasa. */
+:root {
+    --in-oklab: ;
+}
+@supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+        --in-oklab: in oklab;
+    }
 }
 
 @layer base {
@@ -46,12 +60,16 @@
         line-height: 1.6;
     }
 
+    p {
+        text-wrap: pretty;
+    }
+
     h1, h2, h3, h4 {
         font-family: var(--font-display);
-        font-stretch: 72%;
-        font-weight: 800;
-        line-height: 1.02;
-        letter-spacing: -0.01em;
+        font-stretch: 90%;
+        font-weight: 650;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
         text-wrap: balance;
     }
 
@@ -60,14 +78,25 @@
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-blaze);
+        outline: 3px solid var(--color-dusk);
         outline-offset: 2px;
         border-radius: 4px;
     }
 
     ::selection {
-        background: var(--color-blaze);
+        background: var(--color-moss-soft);
         color: var(--color-pine);
+    }
+
+    /* Dialog modal: cegah halaman di belakang ikut tergulir (pedoman prevent-page-scroll-under-modal-dialog). */
+    dialog:modal {
+        overscroll-behavior: contain;
+    }
+    dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background: rgb(31 58 50 / 0.35);
+        backdrop-filter: blur(2px);
     }
 
     [x-cloak] {
@@ -91,17 +120,17 @@
 @layer components {
     /* Tombol: satu bentuk, tiga bobot. */
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 font-bold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-semibold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-50;
         min-height: 44px;
     }
     .btn-primary {
-        @apply bg-blaze text-pine hover:bg-[#ff7d40];
+        @apply bg-moss text-white hover:bg-moss-deep;
     }
     .btn-dark {
-        @apply bg-pine text-mist hover:bg-pine-soft;
+        @apply bg-pine text-white hover:bg-pine-soft;
     }
     .btn-ghost {
-        @apply border border-pine/25 bg-transparent text-pine hover:border-pine hover:bg-paper;
+        @apply border border-pine/20 bg-paper/70 text-pine hover:border-pine/50 hover:bg-paper;
     }
     .btn-danger {
         @apply border border-blaze-ink/40 bg-transparent text-blaze-ink hover:bg-blaze-soft;
@@ -112,7 +141,7 @@
     }
 
     .field-label {
-        @apply mb-1.5 block text-[0.95rem] font-bold;
+        @apply mb-1.5 block text-[0.95rem] font-semibold;
     }
     .field-hint {
         @apply mt-1 text-sm text-muted;
@@ -121,11 +150,11 @@
         @apply mt-1 text-sm font-bold text-blaze-ink;
     }
     .input {
-        @apply block w-full rounded-md border border-line bg-paper px-3 py-2.5 text-pine placeholder:text-muted/70 focus:border-pine focus:outline-none;
+        @apply block w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-pine placeholder:text-muted/70 focus:border-moss focus:outline-none;
         min-height: 44px;
     }
     .input:focus-visible {
-        outline: 3px solid var(--color-blaze);
+        outline: 3px solid var(--color-dusk);
         outline-offset: 0;
     }
     .input[aria-invalid='true'] {
@@ -133,7 +162,24 @@
     }
 
     .panel {
-        @apply relative rounded-lg border border-line bg-paper;
+        @apply relative rounded-2xl border border-line bg-paper;
+    }
+
+    /* Skala judul cair: min-maks dalam rem, maksimum < 2,5x minimum agar zoom 200% tetap bekerja (pedoman typography). */
+    .t-hero {
+        font-size: clamp(2.6rem, 1.7rem + 3.6vw, 4.75rem);
+        line-height: 1.04;
+    }
+    .t-page {
+        font-size: clamp(2.25rem, 1.75rem + 2vw, 3.5rem);
+    }
+    .t-section {
+        font-size: clamp(1.85rem, 1.45rem + 1.6vw, 2.75rem);
+    }
+
+    /* Foto alam: sudut lembut, latar kabut saat belum termuat. */
+    .photo {
+        @apply rounded-2xl bg-mist-deep object-cover;
     }
 
     .link {
@@ -151,7 +197,7 @@
         @apply border-b border-line/70 px-3 py-3 align-top;
     }
     .table tbody tr:hover {
-        @apply bg-mist/50;
+        @apply bg-mist;
     }
 
     /* Daftar harga ala papan basecamp: nama ....... harga */
@@ -159,7 +205,7 @@
         @apply flex items-baseline gap-2;
     }
     .price-row .leader {
-        @apply flex-1 border-b-2 border-dotted border-pine/25;
+        @apply flex-1 border-b-2 border-dotted border-sage;
         transform: translateY(-0.3em);
     }
 
@@ -193,20 +239,6 @@
     }
     .prose-trail a {
         @apply font-bold text-dusk underline decoration-dusk/40 hover:decoration-dusk;
-    }
-
-    /* Kontur peta topografi */
-    .contours .c-minor {
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1;
-        opacity: 0.38;
-    }
-    .contours .c-major {
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.8;
-        opacity: 0.6;
     }
 }
 

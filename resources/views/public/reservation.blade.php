@@ -19,8 +19,8 @@
 
 <x-layout.public title="Reservasi alat camping">
     <div class="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 lg:pb-0">
-        <h1 class="text-6xl sm:text-7xl">Reservasi</h1>
-        <p class="mt-3 max-w-2xl text-lg text-pine/80">Pilih tanggal dulu, sisa stok di bawah akan menyesuaikan. @guest Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a> agar riwayat sewa tersimpan. @endguest</p>
+        <h1 class="t-page">Reservasi</h1>
+        <p class="mt-3 max-w-2xl text-lg text-pine-soft">Pilih tanggal dulu, sisa stok di bawah akan menyesuaikan. @guest Sudah punya akun? <a href="{{ route('login') }}" class="link">Masuk</a> agar riwayat sewa tersimpan. @endguest</p>
 
         <div class="mt-8"><x-flash /></div>
         @if ($replacementBlocked)
@@ -35,7 +35,7 @@
             <div class="space-y-12">
                 {{-- 1. Tanggal --}}
                 <fieldset>
-                    <legend class="font-display text-3xl font-extrabold" style="font-stretch: 72%">1. Tanggal sewa</legend>
+                    <legend class="font-display text-3xl font-semibold">1. Tanggal sewa</legend>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         <x-field name="start_date" label="Tanggal ambil" type="date" x-model="start" min="{{ today()->toDateString() }}" required />
                         <x-field name="end_date" label="Tanggal kembali" type="date" x-model="end" x-bind:min="start" required hint="Maksimal {{ $maxDays }} hari." />
@@ -48,7 +48,7 @@
 
                 {{-- 2. Alat & paket --}}
                 <fieldset>
-                    <legend class="font-display text-3xl font-extrabold" style="font-stretch: 72%">2. Pilih paket atau alat</legend>
+                    <legend class="font-display text-3xl font-semibold">2. Pilih paket atau alat</legend>
                     @error('items') <p class="field-error mt-2">{{ $message }}</p> @enderror
 
                     <h2 class="mt-6 text-2xl">Paket</h2>
@@ -71,7 +71,7 @@
 
                 {{-- 3. Kontak --}}
                 <fieldset>
-                    <legend class="font-display text-3xl font-extrabold" style="font-stretch: 72%">3. Data kontak</legend>
+                    <legend class="font-display text-3xl font-semibold">3. Data kontak</legend>
                     <div class="mt-4 grid gap-4 sm:grid-cols-2">
                         <x-field class="sm:col-span-2" name="contact_name" label="Nama lengkap (sesuai KTP)" :value="$user?->name" autocomplete="name" required />
                         <x-field name="contact_email" label="Email" type="email" :value="$user?->email" autocomplete="email" required hint="Dipakai untuk cek booking." />
