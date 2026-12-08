@@ -76,7 +76,7 @@ Proyek dikerjakan **oleh satu orang**, sehingga seluruh peran dipegang anggota y
 | | Database engineer | Desain ERD, migrasi, seeder data demo dan riwayat transaksi |
 | | Backend developer | Service stok & booking, controller, validasi, autentikasi, proteksi rute per peran, log tindakan |
 | | Frontend / UI developer | Sistem desain (warna, tipografi), layout Blade + Tailwind, interaksi Alpine.js, grafik Chart.js, responsif & aksesibilitas |
-| | QA / tester | 31 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
+| | QA / tester | 36 tes otomatis PHPUnit, uji manual lintas peran, uji responsif desktop & mobile |
 | | DevOps & dokumentasi | Konfigurasi deploy Railway, CI GitHub Actions, README dan dokumen ini |
 
 Linimasa pengerjaan:
@@ -217,13 +217,15 @@ stateDiagram-v2
     pending_payment --> cancelled: pembatalan disetujui
     confirmed --> cancelled: pembatalan disetujui
     confirmed --> picked_up: staff serahkan alat
+    confirmed --> no_show: tidak diambil sampai tanggal selesai
     picked_up --> returned: staff terima + cek kondisi
     returned --> [*]
     cancelled --> [*]
     expired --> [*]
+    no_show --> [*]
 ```
 
-Status yang **menahan stok**: `pending_payment` (≤60 menit), `confirmed`, `picked_up`. Status lain otomatis melepas stok tanpa perlu mengubah angka stok.
+Status yang **menahan stok**: `pending_payment` (≤60 menit), `confirmed`, `picked_up`. Status lain otomatis melepas stok tanpa perlu mengubah angka stok. Booking `picked_up` yang telat dikembalikan tetap menahan stok sampai hari ini, karena alatnya belum kembali ke basecamp.
 
 ## 6. Aturan bisnis
 
@@ -236,6 +238,10 @@ Status yang **menahan stok**: `pending_payment` (≤60 menit), `confirmed`, `pic
 | Biaya | `tarif harian × jumlah × hari` + deposit (per unit/paket, tidak dikali hari) |
 | Batas bayar | 60 menit sejak reservasi; lewat itu status `expired` |
 | Pengambilan | Hanya booking terkonfirmasi, mulai tanggal ambil, tanpa pembatalan menunggu |
+| Tidak diambil (no-show) | Staff bisa menandai sejak tanggal ambil; otomatis jika sampai tanggal selesai alat tidak diambil. Biaya sewa hangus, deposit dikembalikan, pengajuan batal yang menggantung ditutup. |
+| Telat kembali | Alat tetap dihitung terpakai sampai hari ini, sehingga tidak bisa dipesan orang lain sebelum benar-benar kembali |
+| Ubah stok alat | Stok total dikurangi unit rusak/hilang tidak boleh lebih kecil dari puncak pesanan aktif 6 bulan ke depan |
+| Pembatalan menggantung | Jika booking yang diajukan batal keburu kedaluwarsa (belum dibayar), pengajuan otomatis ditutup tanpa refund |
 | Pembatalan | Hanya untuk status menunggu bayar/terkonfirmasi, sebelum tanggal ambil lewat; satu pengajuan menunggu per booking |
 | Saran refund | ≥3 hari sebelum ambil: 100% total; 1–2 hari: 50% sewa + deposit penuh; hari H: deposit saja; belum bayar: Rp0. Staff boleh mengubah nominal (maks. total). |
 | Kerusakan | Biaya default: hilang = biaya ganti penuh, rusak = 50% biaya ganti (bisa diubah staff) |
@@ -367,7 +373,7 @@ Keputusan desain:
 - **Uang** disimpan sebagai integer rupiah, bebas galat pembulatan desimal.
 - **Stok tidak dikurangi secara fisik** saat booking. Sisa stok dihitung dari booking yang menahan stok, sehingga pembatalan/kedaluwarsa otomatis melepas stok tanpa risiko angka stok tidak sinkron.
 - **`booking_lines.name` dan tarif adalah snapshot**, jadi riwayat transaksi tidak berubah walau harga alat diubah. Alat/paket yang punya riwayat transaksi tidak bisa dihapus (cukup dinonaktifkan).
-- **Kunci baris** (`lockForUpdate`) pada alat saat membuat booking mencegah dua pemesan bersamaan melewati stok di MySQL.
+- **Kunci baris** (`lockForUpdate`) pada alat diambil di awal transaksi pembuatan booking, sebelum pembacaan lain. Di MySQL (REPEATABLE READ) snapshot dibuat pada SELECT biasa pertama, jadi urutan ini memastikan pemesan kedua melihat booking yang baru disimpan pemesan pertama dan stok tidak jebol.
 - Index pada `bookings(status)`, `bookings(start_date, end_date)`, email & HP untuk cek booking.
 
 Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_tokens`.
@@ -384,7 +390,7 @@ Tabel bawaan Laravel juga dipakai: `sessions`, `cache`, `jobs`, `password_reset_
 | Grafik | **Chart.js** (dimuat hanya di halaman laporan) | Ringan, bisa di-tree-shake |
 | QR | **bacon/bacon-qr-code** (SVG) | Tanpa ekstensi Imagick, tajam di semua layar |
 | Font | Archivo Variable (self-hosted via `@fontsource`) | Tanpa CDN eksternal, satu keluarga dengan sumbu lebar |
-| Tes | PHPUnit (fitur) | 31 tes alur utama |
+| Tes | PHPUnit (fitur) | 36 tes alur utama |
 | CI | GitHub Actions | Build aset + tes otomatis setiap push |
 | Deploy | Railway (Railpack) + MySQL | Deploy dari GitHub, healthcheck `/up` |
 
@@ -509,13 +515,14 @@ Buka `http://localhost:8000`. Untuk mengulang data demo dari awal: `php artisan 
 php artisan test
 ```
 
-Hasil terakhir: **31 tes, 178 assertion, semua lulus.**
+Hasil terakhir: **36 tes, 200 assertion, semua lulus.**
 
 | Berkas | Yang diuji |
 |---|---|
 | `StockAvailabilityTest` | Booking dalam stok; tolak melebihi stok; tanggal bertumpuk vs tidak; paket memakai stok komponen; unit rusak tidak bisa disewa; booking kedaluwarsa melepas stok; validasi input (tanggal lalu, HP, email, persetujuan, maks 14 hari, pilihan kosong) |
 | `BookingLifecycleTest` | Bayar sandbox; token salah ditolak; cek booking hanya dengan kontak cocok (format HP +62 diterima) dan menampilkan QR + checklist; pembatalan disetujui → cancelled + stok lepas + refund + log; pembatalan ditolak; user lain tidak bisa membatalkan; pengembalian dengan kehilangan → potong deposit + tagihan + unit ditarik + blokir reservasi baru sampai lunas; serah terima sebelum tanggal ditolak; snapshot baris paket |
 | `AuthAndAccessTest` | Login 3 akun demo; password salah; registrasi meng-hash password dan menautkan booking tamu; tamu dialihkan ke login; user 403 di dashboard; staff 403 di menu admin; admin membuat akun + log; admin tidak bisa menurunkan diri; akun nonaktif dikeluarkan |
+| `StockEdgeCaseTest` | Sewa telat kembali tetap menahan stok; booking tidak diambil menjadi no-show otomatis (deposit kembali, pembatalan menggantung ditutup); staff menandai no-show hanya sejak tanggal ambil; stok tidak bisa diturunkan di bawah pesanan aktif; pengajuan batal ditutup saat booking kedaluwarsa |
 | `CatalogManagementTest` | Semua halaman publik 200; CRUD alat + validasi unit rusak ≤ stok; alat dalam paket tidak bisa dihapus; CRUD kategori + cegah duplikat & hapus kategori berisi; CRUD paket; CRUD artikel + HTML mentah dibuang |
 
 Uji manual tambahan: alur reservasi → bayar gagal → bayar sukses → kartu pengambilan di browser (Playwright), serta screenshot semua halaman dashboard di lebar 1366 px dan 390 px tanpa scroll horizontal.
@@ -548,7 +555,7 @@ resources/views/
   errors/                  403, 404, 419, 429, 500
 routes/web.php             Semua rute, dikelompokkan per peran
 routes/console.php         bewild:setup, bewild:expire-bookings
-tests/Feature/             31 tes fitur
+tests/Feature/             36 tes fitur
 docs/DOKUMENTASI.md        Dokumen ini
 railway.json               Konfigurasi deploy
 ```

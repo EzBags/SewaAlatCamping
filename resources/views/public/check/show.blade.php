@@ -59,9 +59,9 @@
                 <div>
                     <h2 id="checklist" class="text-4xl">Checklist serah terima</h2>
                     <p class="mt-2 text-pine/80">Centang bersama staff saat mengambil alat. Centang ini hanya tersimpan di perangkatmu.</p>
-                    <ul class="mt-5 space-y-3" x-data>
+                    <ul class="mt-5 space-y-3" x-data="handoverChecklist('{{ $booking->code }}')">
                         @foreach ($checks as $i => $check)
-                            <li><label class="flex items-start gap-3"><input type="checkbox" class="mt-1 h-5 w-5 shrink-0 accent-moss"> <span>{{ $check }}</span></label></li>
+                            <li><label class="flex items-start gap-3"><input type="checkbox" value="{{ $i }}" x-model="done" class="mt-1 h-5 w-5 shrink-0 accent-moss"> <span>{{ $check }}</span></label></li>
                         @endforeach
                     </ul>
                 </div>
@@ -97,6 +97,10 @@
                     @case(Booking::CANCELLED)
                         <h2 class="text-3xl">Booking dibatalkan</h2>
                         <p class="mt-2">Stok sudah dilepas. @if ($booking->latestCancellation?->status === 'approved') Refund {{ rupiah($booking->latestCancellation->refund_amount) }}: {{ $booking->latestCancellation->staff_note }} @endif</p>
+                        @break
+                    @case(Booking::NO_SHOW)
+                        <h2 class="text-3xl">Alat tidak diambil</h2>
+                        <p class="mt-2">Sampai tanggal sewa berakhir alat tidak diambil, jadi stok dilepas. Biaya sewa hangus dan deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
                         @break
                     @default
                         <h2 class="text-3xl">Reservasi kedaluwarsa</h2>

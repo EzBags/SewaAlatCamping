@@ -74,6 +74,7 @@ Route::middleware(['auth', 'role:staff,admin'])->prefix('dashboard')->name('dash
         Route::get('/booking', [Dashboard\BookingController::class, 'index'])->name('bookings.index');
         Route::get('/booking/{booking:code}', [Dashboard\BookingController::class, 'show'])->name('bookings.show');
         Route::post('/booking/{booking:code}/ambil', [Dashboard\BookingController::class, 'pickup'])->name('bookings.pickup');
+        Route::post('/booking/{booking:code}/tidak-diambil', [Dashboard\BookingController::class, 'noShow'])->name('bookings.no-show');
         Route::post('/booking/{booking:code}/kembali', [Dashboard\BookingController::class, 'return'])->name('bookings.return');
         Route::post('/booking/{booking:code}/penggantian-lunas', [Dashboard\BookingController::class, 'replacementPaid'])->name('bookings.replacement');
 

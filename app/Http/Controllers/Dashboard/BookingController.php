@@ -57,6 +57,13 @@ class BookingController extends Controller
         return back()->with('status', "Alat booking {$booking->code} ditandai sudah diambil.");
     }
 
+    public function noShow(Booking $booking, BookingService $service): RedirectResponse
+    {
+        $service->markNoShow($booking);
+
+        return back()->with('status', "Booking {$booking->code} ditandai tidak diambil. Stok dilepas, deposit dikembalikan.");
+    }
+
     public function return(Request $request, Booking $booking, BookingService $service): RedirectResponse
     {
         $data = $request->validate([

@@ -72,7 +72,11 @@
             @if ($booking->start_date->isFuture())
                 <p class="mt-3 font-bold text-amber">Alat baru bisa diserahkan mulai {{ tanggal($booking->start_date, 'j F Y') }}.</p>
             @else
-                <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}" class="mt-4">@csrf<button class="btn btn-dark">Tandai alat sudah diambil</button></form>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}">@csrf<button class="btn btn-dark">Tandai alat sudah diambil</button></form>
+                    <form method="post" action="{{ route('dashboard.bookings.no-show', $booking->code) }}" onsubmit="return confirm('Tandai {{ $booking->code }} tidak diambil? Stok dilepas, biaya sewa hangus, deposit dikembalikan.')">@csrf<button class="btn btn-danger">Pelanggan tidak datang</button></form>
+                </div>
+                <p class="mt-2 text-sm text-muted">Jika sampai {{ tanggal($booking->end_date, 'j F Y') }} alat tidak diambil, sistem otomatis menandainya tidak diambil.</p>
             @endif
         </section>
     @endif
@@ -119,6 +123,13 @@
                 @endforeach
                 <button class="btn btn-dark">Simpan pengembalian</button>
             </form>
+        </section>
+    @endif
+
+    @if ($booking->status === 'no_show')
+        <section class="panel mt-8 p-6" aria-labelledby="noshow">
+            <h2 id="noshow" class="text-3xl">Tidak diambil</h2>
+            <p class="mt-2">Pelanggan tidak datang mengambil alat. Biaya sewa {{ rupiah($booking->subtotal) }} hangus, deposit {{ rupiah($booking->deposit_refund) }} dikembalikan.</p>
         </section>
     @endif
 

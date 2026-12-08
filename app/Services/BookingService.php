@@ -45,8 +45,14 @@ class BookingService
             throw ValidationException::withMessages(['items' => 'Masih ada tagihan penggantian alat rusak/hilang yang belum lunas. Lunasi dulu dari halaman akun sebelum membuat reservasi baru.']);
         }
 
-        return DB::transaction(function () use ($data, $user, $start, $end, $days, $itemQtys, $packageQtys) {
-            $this->stock->expireStaleBookings();
+        $this->stock->expireStaleBookings();
+        $needs = $this->stock->expandSelection($itemQtys, $packageQtys);
+
+        return DB::transaction(function () use ($data, $user, $start, $end, $days, $itemQtys, $packageQtys, $needs) {
+            // Kunci baris alat SEBELUM membaca data lain. Di MySQL (REPEATABLE READ) snapshot
+            // transaksi dibuat pada SELECT biasa pertama; kalau kunci diambil belakangan, pemesan
+            // kedua tidak melihat booking yang baru disimpan pemesan pertama dan stok bisa jebol.
+            Item::whereIn('id', array_keys($needs))->orderBy('id')->lockForUpdate()->get();
 
             $items = Item::active()->whereIn('id', array_keys($itemQtys))->get()->keyBy('id');
             $packages = Package::active()->with('items')->whereIn('id', array_keys($packageQtys))->get()->keyBy('id');
@@ -54,11 +60,6 @@ class BookingService
             if ($items->count() !== count($itemQtys) || $packages->count() !== count($packageQtys)) {
                 throw ValidationException::withMessages(['items' => 'Ada alat atau paket yang sudah tidak tersedia. Muat ulang halaman lalu pilih lagi.']);
             }
-
-            $needs = $this->stock->expandSelection($itemQtys, $packageQtys);
-
-            // Kunci baris alat agar dua pemesan bersamaan tidak melewati stok (efektif di MySQL/PostgreSQL).
-            Item::whereIn('id', array_keys($needs))->lockForUpdate()->get();
 
             if ($errors = $this->stock->shortages($needs, $start, $end)) {
                 throw ValidationException::withMessages(['items' => $errors]);
@@ -153,6 +154,20 @@ class BookingService
 
         $booking->update(['status' => Booking::PICKED_UP, 'picked_up_at' => now()]);
         ActivityLogger::log('booking.picked_up', "Menyerahkan alat booking {$booking->code} ke {$booking->contact_name}", $booking);
+    }
+
+    /** Staff menandai pelanggan tidak datang. Stok dilepas, deposit dikembalikan, biaya sewa hangus. */
+    public function markNoShow(Booking $booking): void
+    {
+        if ($booking->status !== Booking::CONFIRMED) {
+            throw ValidationException::withMessages(['status' => 'Hanya booking terkonfirmasi yang bisa ditandai tidak diambil.']);
+        }
+        if ($booking->start_date->isFuture()) {
+            throw ValidationException::withMessages(['status' => 'Tanggal ambil belum tiba, pelanggan masih bisa datang.']);
+        }
+
+        $booking->markNoShow();
+        ActivityLogger::log('booking.no_show', "Menandai booking {$booking->code} tidak diambil pelanggan", $booking);
     }
 
     /**

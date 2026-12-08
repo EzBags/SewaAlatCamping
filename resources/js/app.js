@@ -133,5 +133,25 @@ Alpine.data('returnRow', (replacementCost, maxQty) => ({
     rupiah,
 }));
 
+/** Checklist serah terima di kartu pengambilan, disimpan di perangkat pengguna. */
+Alpine.data('handoverChecklist', (code) => ({
+    key: 'bewild-checklist-' + code,
+    done: [],
+    init() {
+        try {
+            this.done = JSON.parse(localStorage.getItem(this.key)) || [];
+        } catch (e) {
+            this.done = [];
+        }
+        this.$watch('done', (value) => {
+            try {
+                localStorage.setItem(this.key, JSON.stringify(value));
+            } catch (e) {
+                // Penyimpanan diblokir (mode privat): centang tetap jalan tanpa disimpan.
+            }
+        });
+    },
+}));
+
 window.Alpine = Alpine;
 Alpine.start();

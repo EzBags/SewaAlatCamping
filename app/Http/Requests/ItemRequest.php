@@ -2,7 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Item;
+use App\Services\StockService;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class ItemRequest extends FormRequest
 {
@@ -23,6 +27,27 @@ class ItemRequest extends FormRequest
             'total_stock' => ['required', 'integer', 'min:0', 'max:1000'],
             'out_of_service' => ['required', 'integer', 'min:0', 'lte:total_stock'],
             'is_active' => ['boolean'],
+        ];
+    }
+
+    /** Stok tidak boleh diturunkan di bawah pesanan aktif agar booking yang sudah dibayar tidak jebol. */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                $item = $this->route('item');
+                if (! $item instanceof Item || $validator->errors()->hasAny(['total_stock', 'out_of_service'])) {
+                    return;
+                }
+
+                $today = CarbonImmutable::today();
+                $peak = app(StockService::class)->peakReserved($today, $today->addMonths(6))[$item->id] ?? 0;
+                $rentable = (int) $this->input('total_stock') - (int) $this->input('out_of_service');
+
+                if ($rentable < $peak) {
+                    $validator->errors()->add('total_stock', "Masih ada pesanan aktif hingga {$peak} unit di hari yang sama dalam 6 bulan ke depan. Stok total dikurangi unit rusak/hilang minimal {$peak}.");
+                }
+            },
         ];
     }
 

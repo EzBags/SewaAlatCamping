@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\CancellationRequest;
 use App\Models\Item;
 use App\Models\Package;
 use Carbon\CarbonImmutable;
@@ -19,16 +20,43 @@ use Illuminate\Support\Collection;
  * - Stok tersedia = (total_stock - out_of_service) - puncak pemakaian harian pada rentang tersebut.
  *   Memakai puncak harian (bukan jumlah total) agar dua booking yang tidak bertumpuk
  *   di hari yang sama tidak saling mengurangi stok.
+ * - Alat yang sedang disewa dan telat dikembalikan tetap dihitung terpakai sampai hari ini,
+ *   karena fisiknya belum ada di basecamp.
  */
 class StockService
 {
-    /** Ubah booking yang melewati batas waktu bayar menjadi expired agar stoknya lepas. */
+    /**
+     * Rapikan status booking yang sudah lewat waktunya:
+     * - belum dibayar lebih dari 60 menit menjadi expired (stok dilepas);
+     * - terkonfirmasi tapi tidak diambil sampai tanggal selesai lewat menjadi no_show.
+     */
     public function expireStaleBookings(): int
     {
-        return Booking::query()
+        $expired = Booking::query()
             ->where('status', Booking::PENDING_PAYMENT)
             ->where('created_at', '<', now()->subMinutes(Booking::PAYMENT_WINDOW_MINUTES))
             ->update(['status' => Booking::EXPIRED, 'updated_at' => now()]);
+
+        // Pengajuan batal atas booking yang keburu kedaluwarsa: tidak ada dana, langsung ditutup.
+        CancellationRequest::where('status', CancellationRequest::PENDING)
+            ->whereHas('booking', fn ($q) => $q->where('status', Booking::EXPIRED))
+            ->update([
+                'status' => CancellationRequest::APPROVED,
+                'refund_amount' => 0,
+                'staff_note' => 'Ditutup otomatis: booking kedaluwarsa karena belum dibayar, tidak ada dana yang perlu dikembalikan.',
+                'handled_at' => now(),
+            ]);
+
+        $noShows = Booking::query()
+            ->where('status', Booking::CONFIRMED)
+            ->whereDate('end_date', '<', today()->toDateString())
+            ->get();
+
+        foreach ($noShows as $booking) {
+            $booking->markNoShow();
+        }
+
+        return $expired + $noShows->count();
     }
 
     /**
@@ -74,7 +102,9 @@ class StockService
                 ->where('status', '!=', Booking::PENDING_PAYMENT)
                 ->orWhere('created_at', '>=', now()->subMinutes(Booking::PAYMENT_WINDOW_MINUTES)))
             ->whereDate('start_date', '<=', $end->toDateString())
-            ->whereDate('end_date', '>=', $start->toDateString())
+            ->where(fn ($q) => $q
+                ->whereDate('end_date', '>=', $start->toDateString())
+                ->orWhere('status', Booking::PICKED_UP))
             ->when($excludeBookingId, fn ($q) => $q->whereKeyNot($excludeBookingId))
             ->with('lines.package.items')
             ->get();
@@ -85,7 +115,11 @@ class StockService
         foreach ($bookings as $booking) {
             $usage = $this->bookingUsage($booking);
             $from = max($booking->start_date->toDateString(), $start->toDateString());
-            $to = min($booking->end_date->toDateString(), $end->toDateString());
+            $to = min($this->holdUntil($booking), $end->toDateString());
+
+            if ($from > $to) {
+                continue;
+            }
 
             foreach (CarbonPeriod::create($from, $to) as $day) {
                 $key = $day->toDateString();
@@ -103,6 +137,14 @@ class StockService
         }
 
         return $peak;
+    }
+
+    /** Tanggal terakhir booking menahan stok. Sewa yang telat kembali ditahan sampai hari ini. */
+    public function holdUntil(Booking $booking): string
+    {
+        $end = $booking->end_date->toDateString();
+
+        return $booking->status === Booking::PICKED_UP ? max($end, today()->toDateString()) : $end;
     }
 
     /** Unit alat yang dipakai satu booking (paket sudah diekspansi). */

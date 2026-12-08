@@ -3,7 +3,7 @@
 
     <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['Diambil hari ini', $pickupsToday->count().' booking', route('dashboard.bookings.index', ['status' => 'confirmed'])],
+            ['Menunggu diambil', $pickupsToday->count().' booking', route('dashboard.bookings.index', ['status' => 'confirmed'])],
             ['Sedang disewa', $activeRentals.' booking', route('dashboard.bookings.index', ['status' => 'picked_up'])],
             ['Pembatalan menunggu', $pendingCancellations->count().' pengajuan', route('dashboard.cancellations.index')],
             ['Pendapatan sewa bulan ini', rupiah($revenueMonth), route('dashboard.reports.index')],
@@ -25,6 +25,9 @@
                         <div>
                             <a href="{{ route('dashboard.bookings.show', $booking->code) }}" class="tabular link">{{ $booking->code }}</a>
                             <span class="ml-2">{{ $booking->contact_name }}</span>
+                            @if ($booking->start_date->lt(today()))
+                                <x-status value="pending_payment" label="Belum datang sejak {{ tanggal($booking->start_date, 'j M') }}" class="ml-2" />
+                            @endif
                             <p class="text-sm text-muted">{{ $booking->lines->map(fn ($l) => $l->qty.'× '.$l->name)->join(', ') }}</p>
                         </div>
                         <form method="post" action="{{ route('dashboard.bookings.pickup', $booking->code) }}">@csrf<button class="btn btn-dark btn-sm">Serahkan alat</button></form>

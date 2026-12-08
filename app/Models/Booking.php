@@ -23,6 +23,8 @@ class Booking extends Model
 
     public const EXPIRED = 'expired';
 
+    public const NO_SHOW = 'no_show';
+
     /** Status yang masih menahan stok. */
     public const HOLDING_STATUSES = [self::PENDING_PAYMENT, self::CONFIRMED, self::PICKED_UP];
 
@@ -36,6 +38,7 @@ class Booking extends Model
         self::RETURNED => 'Selesai',
         self::CANCELLED => 'Dibatalkan',
         self::EXPIRED => 'Kedaluwarsa',
+        self::NO_SHOW => 'Tidak diambil',
     ];
 
     protected $fillable = [
@@ -125,6 +128,22 @@ class Booking extends Model
         return in_array($this->status, [self::PENDING_PAYMENT, self::CONFIRMED], true)
             && $this->start_date->gte(today())
             && ! $this->hasPendingCancellation();
+    }
+
+    /** Pelanggan tidak datang mengambil alat: biaya sewa hangus, deposit dikembalikan. */
+    public function markNoShow(): void
+    {
+        $this->update([
+            'status' => self::NO_SHOW,
+            'deposit_refund' => $this->payment_status === 'paid' ? $this->deposit : 0,
+        ]);
+
+        // Pengajuan pembatalan yang masih menggantung ikut ditutup agar tidak macet.
+        $this->cancellations()->where('status', CancellationRequest::PENDING)->update([
+            'status' => CancellationRequest::REJECTED,
+            'staff_note' => 'Ditutup otomatis: tanggal sewa sudah lewat dan alat tidak diambil.',
+            'handled_at' => now(),
+        ]);
     }
 
     public function paymentDeadline(): Carbon
