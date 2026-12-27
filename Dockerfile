@@ -1,9 +1,13 @@
-FROM php:8.2-apache
+FROM php:8.3-apache
 
-# Install dependensi sistem & ekstensi PHP untuk Laravel + MySQL
+# Install dependensi sistem, Node.js 22 (untuk Vite 8 & Tailwind v4), dan ekstensi PHP
 RUN apt-get update && apt-get install -y \
-    git curl zip unzip libpng-dev libonig-dev libxml2-dev libzip-dev nodejs npm \
-    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip
+    ca-certificates curl gnupg git zip unzip \
+    libpng-dev libonig-dev libxml2-dev libzip-dev libicu-dev \
+    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip intl \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Aktifkan mod_rewrite Apache dan arahkan DocumentRoot ke folder /public
 RUN a2enmod rewrite
@@ -17,14 +21,15 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 COPY . .
 
-# Install dependensi PHP & build aset frontend (Vite/Tailwind)
+# Install dependensi Laravel & build aset Vite
 RUN composer install --no-dev --optimize-autoloader
 RUN npm install && npm run build
 
-# Atur izin folder storage dan cache
+# Buat symlink storage (jika belum ada) & atur izin folder
+RUN php artisan storage:link || true
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 EXPOSE 80
 
-# Jalankan migrasi otomatis lalu nyalakan Apache
-CMD php artisan migrate --force && apache2-foreground
+# Gunakan baris ini jika tabel & data di-import manual dari file .sql ke Aiven
+CMD ["apache2-foreground"]
